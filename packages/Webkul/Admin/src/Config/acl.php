@@ -1186,4 +1186,24 @@ return [
         ],
         'sort' => 9,
     ],
+
+    /*
+    |--------------------------------------------------------------------------
+    | Dollar Connect ERP
+    |--------------------------------------------------------------------------
+    |
+    | Receivables, account and order data synced from Dollar Connect.
+    |
+    */
+    [
+        'key' => 'dollar_connect',
+        'name' => 'Dollar Connect ERP',
+        'route' => 'admin.dollar-connect.index',
+        'sort' => 15,
+    ], [
+        'key' => 'dollar_connect.sync',
+        'name' => 'Sync',
+        'route' => 'admin.dollar-connect.sync',
+        'sort' => 1,
+    ],
 ];

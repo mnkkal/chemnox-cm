@@ -13,16 +13,18 @@
             </p>
         </div>
 
-        <form method="POST" action="{{ route('admin.dollar-connect.sync') }}">
-            @csrf
-            <button
-                type="submit"
-                class="primary-button"
-                style="background-color:#2E2157;border-color:#2E2157;"
-            >
-                Sync Now from Dollar Connect
-            </button>
-        </form>
+        @if (bouncer()->hasPermission('dollar_connect.sync'))
+            <form method="POST" action="{{ route('admin.dollar-connect.sync') }}">
+                @csrf
+                <button
+                    type="submit"
+                    class="primary-button"
+                    style="background-color:#2E2157;border-color:#2E2157;"
+                >
+                    Sync Now from Dollar Connect
+                </button>
+            </form>
+        @endif
     </div>
 
     <!-- Summary KPI Cards -->

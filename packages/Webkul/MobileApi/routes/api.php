@@ -1,5 +1,6 @@
 <?php
 
+use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Route;
 use Webkul\MobileApi\Http\Controllers\AttendanceController;
@@ -112,6 +113,14 @@ Route::middleware('auth:sanctum')->group(function () {
 
     // Dollar Connect 90+ Days Overdue (OD) Invoices
     Route::get('/dollar-connect/overdue', function () {
+        $user = Auth::user();
+
+        abort_unless(
+            $user->role?->permission_type === 'all' || $user->role && $user->hasPermission('dollar_connect'),
+            403,
+            'This action is unauthorized.'
+        );
+
         $rows = DB::table('dc_bills')
             ->where('bill_type', 'receivable')
             ->where('is_od_90_plus', true)

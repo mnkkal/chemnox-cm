@@ -53,6 +53,7 @@ class RoleManagementController extends Controller
                     ['key' => 'orders.create', 'name' => 'Create Orders'],
                     ['key' => 'payments', 'name' => 'Payment Collection & Ledger'],
                     ['key' => 'expenses', 'name' => 'Field Expenses Logging'],
+                    ['key' => 'dollar_connect', 'name' => 'Dollar Connect Overdue Invoices'],
                 ],
             ],
             [
