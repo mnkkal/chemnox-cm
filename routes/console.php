@@ -9,4 +9,4 @@ Artisan::command('inspire', function () {
 })->purpose('Display an inspiring quote')->hourly();
 
 Schedule::command('notifications:send-reminders')->dailyAt('09:00');
-Schedule::command('dollar:sync-all')->everyThirtyMinutes()->withoutOverlapping();
+Schedule::command('dollar:sync-all')->everyFiveMinutes()->withoutOverlapping();
