@@ -33,11 +33,13 @@ export function ProductDemoScreen() {
   const [errors, setErrors] = useState<Record<string, string>>({});
 
   // Opened from the catalogue: start a demo with that product chosen.
-  const wanted = useRoute<any>().params?.product as { sku: string; name: string } | undefined;
-  const wantedMatch = wanted ? products.data?.products.find((product) => product.sku === wanted.sku) : undefined;
+  const wanted = useRoute<any>().params?.product as { id: number; name: string } | undefined;
 
-  useEffect(() => { if (wanted) setShowCreate(true); }, [wanted]);
-  useEffect(() => { if (wantedMatch) setProductId(wantedMatch.id); }, [wantedMatch?.id]);
+  useEffect(() => {
+    if (!wanted) return;
+    setProductId(wanted.id);
+    setShowCreate(true);
+  }, [wanted]);
 
   const customerSearch = useQuery({
     queryKey: ['customers', 'search', customerQuery],
@@ -211,8 +213,7 @@ export function ProductDemoScreen() {
             <Field label="Farmer Name *" value={farmerName} onChangeText={(v) => { setFarmerName(v); setErrors((prev) => ({ ...prev, farmerName: '' })); }} placeholder="Required" error={errors.farmerName} />
             <Field label="Demo Date *" value={demoDate} onChangeText={(v) => { setDemoDate(v); setErrors((prev) => ({ ...prev, demoDate: '' })); }} placeholder="YYYY-MM-DD" error={errors.demoDate} />
             <Field label="Shop" value={shopItems.find((i) => i.id === shopId)?.label ?? ''} onPress={() => setShopModal(true)} placeholder="Tap to select (optional)" editable={false} />
-            <Field label="Product *" value={productItems.find((i) => i.id === productId)?.label ?? ''} onPress={() => { setErrors((prev) => ({ ...prev, product: '' })); setProductModal(true); }} placeholder="Tap to select product" editable={false} error={errors.product} />
-            {wanted && !productId && products.data && !wantedMatch ? <Text style={{ color: colors.muted, fontSize: 12 }}>{wanted.name} is not in this server's product list. Choose another product.</Text> : null}
+            <Field label="Product *" value={productItems.find((i) => i.id === productId)?.label ?? (wanted && wanted.id === productId ? wanted.name : '')} onPress={() => { setErrors((prev) => ({ ...prev, product: '' })); setProductModal(true); }} placeholder="Tap to select product" editable={false} error={errors.product} />
             <Text style={{ color: colors.ink, fontWeight: '700', fontSize: 13, marginTop: 8, marginBottom: 4 }}>Outcome</Text>
             <Row>{OUTCOMES.map((o) => (<AppButton key={o} label={o} onPress={() => setOutcome(outcome === o ? '' : o)} variant={outcome === o ? 'primary' : 'ghost'} />))}</Row>
             <Field label="Notes" value={notes} onChangeText={setNotes} multiline placeholder="Observations, feedback..." />

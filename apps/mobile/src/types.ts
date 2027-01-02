@@ -130,13 +130,6 @@ export type StoreProductPage = {
   meta: { current_page: number; last_page: number; total: number };
 };
 
-/** A category from the website's public `/api/categories` endpoint. The root has no parent. */
-export type StoreCategory = {
-  id: number;
-  name: string;
-  parent_id: number | null;
-};
-
 export type ShopVisit = {
   id: number;
   shop_id: number;

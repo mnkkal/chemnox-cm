@@ -1,7 +1,7 @@
 import { Platform } from 'react-native';
 import * as ImagePicker from 'expo-image-picker';
 import { useAuthStore } from '../store/authStore';
-import type { AttendanceStatus, Expense, GtinLookup, Order, Product, PaymentRecord, ProductBatch, Shop, ShopVisit, StoreCategory, StoreProductPage, Task, User } from '../types';
+import type { AttendanceStatus, Expense, GtinLookup, Order, Product, PaymentRecord, ProductBatch, Shop, ShopVisit, StoreProductPage, Task, User } from '../types';
 
 export type ApiErrorPayload = {
   message?: string;
@@ -62,42 +62,14 @@ export async function apiRequest<T>(path: string, init: RequestInit = {}): Promi
   return data as T;
 }
 
-const SKU_PATTERN = /^[a-z]{2,5}-\d+$/i;
-
-function normalizePath(value: string) {
-  const cleaned = value.trim().replace(/^\/+|\/+$/g, '');
-  return cleaned ? `/${cleaned}` : '/api/v1/products';
-}
-
-const PRODUCTS_PATH = normalizePath(process.env.EXPO_PUBLIC_PRODUCTS_PATH || '/api/v1/products');
-
 /**
- * Products from the website's public catalog API. It lives outside `/api/v1`
- * and needs no login, so the employee token is deliberately not sent.
+ * A few products from the website's public catalog API, for the welcome screen.
+ * It lives outside `/api/v1` and needs no login, so no employee token is sent.
  */
-async function storeProducts({ page, search, categoryId, signal }: {
-  page: number;
-  search: string;
-  categoryId?: number | null;
-  signal?: AbortSignal;
-}): Promise<StoreProductPage> {
-  const params = [`page=${page}`, 'limit=12', 'sort=name-asc'];
-
-  if (search) {
-    // The website's `query` only matches names, so product codes use the SKU filter.
-    params.push(`${SKU_PATTERN.test(search) ? 'sku' : 'query'}=${encodeURIComponent(search)}`);
-  }
-
-  if (categoryId) params.push(`category_id=${categoryId}`);
-
-  return storeRequest<StoreProductPage>(`${PRODUCTS_PATH}?${params.join('&')}`, signal, { rawPath: true });
-}
-
-async function storeRequest<T>(path: string, signal?: AbortSignal, options?: { rawPath?: boolean }): Promise<T> {
-  // Lets a local build show the live catalog while signing in to a local backend.
+async function storeProducts({ signal }: { signal?: AbortSignal }): Promise<StoreProductPage> {
+  // Lets a local build show live pictures while signing in to a local backend.
   const baseUrl = normalizeBaseUrl(process.env.EXPO_PUBLIC_STORE_API_URL || useAuthStore.getState().apiBaseUrl);
-  const url = options?.rawPath ? `${baseUrl}${path}` : `${baseUrl}/api${path}`;
-  const response = await fetch(url, {
+  const response = await fetch(`${baseUrl}/api/products?page=1&limit=12&sort=name-asc`, {
     headers: { Accept: 'application/json' },
     credentials: 'omit',
     signal,
@@ -157,6 +129,32 @@ export async function takePhoto(): Promise<string | null> {
   if (!asset.base64) return null;
   const mime = mimeTypeFromUri(asset.uri);
   return `data:${mime};base64,${asset.base64}`;
+}
+
+function normalizeProductsPath(value: string) {
+  const cleaned = value.trim().replace(/^\/+|\/+$/g, '');
+  if (!cleaned) return '/products';
+  return cleaned.startsWith('api/v1/') ? `/${cleaned.slice('api/v1/'.length)}` : `/${cleaned}`;
+}
+
+const PRODUCTS_PATH = normalizeProductsPath(process.env.EXPO_PUBLIC_PRODUCTS_PATH || '/products');
+
+type ProductList = { products: Product[]; total: number; page: number };
+
+function productsPage(page = 1, perPage = 50, signal?: AbortSignal) {
+  return apiRequest<ProductList>(`${PRODUCTS_PATH}?page=${page}&per_page=${perPage}`, { signal });
+}
+
+/** The whole catalogue, for pickers that search the list on the phone. */
+async function allProducts({ signal }: { signal?: AbortSignal } = {}): Promise<ProductList> {
+  const perPage = 100;
+  const first = await productsPage(1, perPage, signal);
+  const pages = Math.ceil(first.total / perPage);
+  const rest = await Promise.all(
+    Array.from({ length: Math.max(0, pages - 1) }, (_, index) => productsPage(index + 2, perPage, signal)),
+  );
+
+  return { ...first, products: [first, ...rest].flatMap((list) => list.products) };
 }
 
 export const api = {
@@ -234,12 +232,10 @@ export const api = {
     }),
 
   storeProducts,
-  storeCategories: ({ signal }: { signal?: AbortSignal }) => storeRequest<{ data: StoreCategory[] }>('/categories?limit=50', signal),
-  products: () => apiRequest<{ products: Product[]; total: number; page: number }>('/products'),
-  productsPage: (page = 1, perPage = 50, signal?: AbortSignal) =>
-    apiRequest<{ products: Product[]; total: number; page: number }>(`/products?page=${page}&per_page=${perPage}`, { signal }),
+  products: allProducts,
+  productsPage,
   searchProducts: (query: string, signal?: AbortSignal) =>
-    apiRequest<{ products: Product[] }>(`/products/search?q=${encodeURIComponent(query)}`, { signal }),
+    apiRequest<{ products: Product[] }>(`${PRODUCTS_PATH}/search?q=${encodeURIComponent(query)}`, { signal }),
 
   orderDetail: (id: number) => apiRequest<{ order: any }>(`/orders/${id}`),
   updateOrder: (id: number, body: any) =>

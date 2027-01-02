@@ -63,7 +63,7 @@ export function WelcomeScreen() {
   // Real products fill the circles; icons stand in while loading or offline.
   const products = useQuery({
     queryKey: ['welcome-products'],
-    queryFn: ({ signal }) => api.storeProducts({ page: 1, search: '', signal }),
+    queryFn: api.storeProducts,
     staleTime: Infinity,
   });
   const pictures = (products.data?.data ?? [])

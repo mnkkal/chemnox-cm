@@ -96,7 +96,7 @@ export function ProductsScreen() {
           <ProductCard
             product={item}
             onViewBatches={() => setSelected(item)}
-            onLogDemo={() => navigation.navigate('ProductDemo', { product: { sku: item.sku, name: item.name } })}
+            onLogDemo={() => navigation.navigate('ProductDemo', { product: { id: item.id, name: item.name } })}
           />
         )}
         refreshing={products.isRefetching && !products.isFetchingNextPage}

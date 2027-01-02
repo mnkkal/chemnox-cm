@@ -33,7 +33,7 @@ export type RootStackParamList = {
   Payments: undefined;
   Products: undefined;
   Scanner: undefined;
-  ProductDemo: { product?: { sku: string; name: string } } | undefined;
+  ProductDemo: { product?: { id: number; name: string } } | undefined;
   OrderDetail: { orderId: number };
   FieldOfficerMap: undefined;
   Users: undefined;
