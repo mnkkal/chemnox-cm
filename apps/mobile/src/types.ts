@@ -107,6 +107,47 @@ export type Product = {
   description?: string | null;
 };
 
+/** A product as returned by the website's public `/api/products` endpoint. */
+export type StoreProduct = {
+  id: number;
+  sku: string;
+  name: string;
+  base_image?: {
+    small_image_url?: string;
+    medium_image_url?: string;
+    large_image_url?: string;
+    original_image_url?: string;
+  } | null;
+  is_new: boolean;
+  on_sale: boolean;
+  is_saleable: boolean;
+  /** Already formatted with the currency symbol, e.g. "₹500.00". */
+  min_price: string;
+};
+
+export type StoreProductPage = {
+  data: StoreProduct[];
+  meta: { current_page: number; last_page: number; total: number };
+};
+
+export type ShopVisit = {
+  id: number;
+  shop_id: number;
+  check_in_time: string;
+  check_out_time?: string | null;
+};
+
+export type PaymentRecord = {
+  id: number;
+  shop_id: number;
+  shop_name?: string | null;
+  order_id?: number | null;
+  amount: number;
+  mode: string;
+  date: string;
+  reference_no?: string | null;
+};
+
 export type Expense = {
   id: number;
   category: string;

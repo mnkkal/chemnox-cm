@@ -1,6 +1,8 @@
-﻿import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
+import { useRoute } from '@react-navigation/native';
 import { Modal, Pressable, FlatList, ScrollView, Text, TextInput, View } from 'react-native';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import { apiDay, dayKey, shortDay } from '../utils/dates';
 import { api, apiRequest, pickImage, takePhoto } from '../api/client';
 import { AppButton, Card, EmptyState, Field, LoadingBlock, Row, Screen } from '../components/ui';
 import { PickerModal } from '../components/PickerModal';
@@ -17,7 +19,7 @@ export function ProductDemoScreen() {
   const [showCreate, setShowCreate] = useState(false);
   const [editingDemoId, setEditingDemoId] = useState<number | null>(null);
   const [farmerName, setFarmerName] = useState('');
-  const [demoDate, setDemoDate] = useState(new Date().toISOString().slice(0, 10));
+  const [demoDate, setDemoDate] = useState(dayKey(new Date()));
   const [notes, setNotes] = useState('');
   const [outcome, setOutcome] = useState<string>('');
   const [proofImage, setProofImage] = useState<string | null>(null);
@@ -29,6 +31,15 @@ export function ProductDemoScreen() {
   const [customerQuery, setCustomerQuery] = useState('');
   const [farmerCustomerId, setFarmerCustomerId] = useState<number | null>(null);
   const [errors, setErrors] = useState<Record<string, string>>({});
+
+  // Opened from the catalogue: start a demo with that product chosen.
+  const wanted = useRoute<any>().params?.product as { id: number; name: string } | undefined;
+
+  useEffect(() => {
+    if (!wanted) return;
+    setProductId(wanted.id);
+    setShowCreate(true);
+  }, [wanted]);
 
   const customerSearch = useQuery({
     queryKey: ['customers', 'search', customerQuery],
@@ -96,7 +107,7 @@ export function ProductDemoScreen() {
 
   const resetForm = () => {
       setShowCreate(false); setEditingDemoId(null); setFarmerName(''); setNotes(''); setOutcome(''); setProofImage(null); setShopId(null); setProductId(null);
-      setDemoDate(new Date().toISOString().slice(0, 10)); setErrors({});
+      setDemoDate(dayKey(new Date())); setErrors({});
       create.reset();
       update.reset();
   };
@@ -120,7 +131,7 @@ export function ProductDemoScreen() {
     const info = parseDesc(demo) ?? {};
     setEditingDemoId(demo.id);
     setFarmerName(info.farmer_name ?? demo.farmer_name ?? '');
-    setDemoDate((info.demo_date ?? demo.demo_date ?? new Date().toISOString()).slice(0, 10));
+    setDemoDate(apiDay(info.demo_date ?? demo.demo_date) || dayKey(new Date()));
     setNotes(info.notes ?? demo.notes ?? '');
     setOutcome(info.outcome ?? demo.outcome ?? '');
     setShopId(info.shop_id ?? demo.shop_id ?? null);
@@ -130,10 +141,10 @@ export function ProductDemoScreen() {
     setShowCreate(true);
   };
 
-  if (demos.isLoading) return <Screen title="Product Demos"><LoadingBlock /></Screen>;
+  if (demos.isLoading) return <Screen edges={['left', 'right']} title="Product Demos"><LoadingBlock /></Screen>;
 
   return (
-    <Screen title="Product Demos" subtitle="Record and view product demo activities.">
+    <Screen edges={['left', 'right']} title="Product Demos" subtitle="Record and view product demo activities.">
       <PickerModal
         visible={shopModal}
         title="Select Shop"
@@ -195,14 +206,14 @@ export function ProductDemoScreen() {
       </Modal>
 
       {showCreate ? (
-        <ScrollView keyboardShouldPersistTaps="handled">
+        <ScrollView keyboardShouldPersistTaps="handled" contentContainerStyle={{ gap: 12 }}>
           <Card>
             <Text style={{ color: colors.ink, fontSize: 17, fontWeight: '900', marginBottom: 8 }}>{editingDemoId ? 'Edit Product Demo' : 'New Product Demo'}</Text>
             <AppButton label="Search existing customer" onPress={() => setCustomerModal(true)} variant="secondary" />
             <Field label="Farmer Name *" value={farmerName} onChangeText={(v) => { setFarmerName(v); setErrors((prev) => ({ ...prev, farmerName: '' })); }} placeholder="Required" error={errors.farmerName} />
             <Field label="Demo Date *" value={demoDate} onChangeText={(v) => { setDemoDate(v); setErrors((prev) => ({ ...prev, demoDate: '' })); }} placeholder="YYYY-MM-DD" error={errors.demoDate} />
             <Field label="Shop" value={shopItems.find((i) => i.id === shopId)?.label ?? ''} onPress={() => setShopModal(true)} placeholder="Tap to select (optional)" editable={false} />
-            <Field label="Product *" value={productItems.find((i) => i.id === productId)?.label ?? ''} onPress={() => { setErrors((prev) => ({ ...prev, product: '' })); setProductModal(true); }} placeholder="Tap to select product" editable={false} error={errors.product} />
+            <Field label="Product *" value={productItems.find((i) => i.id === productId)?.label ?? (wanted && wanted.id === productId ? wanted.name : '')} onPress={() => { setErrors((prev) => ({ ...prev, product: '' })); setProductModal(true); }} placeholder="Tap to select product" editable={false} error={errors.product} />
             <Text style={{ color: colors.ink, fontWeight: '700', fontSize: 13, marginTop: 8, marginBottom: 4 }}>Outcome</Text>
             <Row>{OUTCOMES.map((o) => (<AppButton key={o} label={o} onPress={() => setOutcome(outcome === o ? '' : o)} variant={outcome === o ? 'primary' : 'ghost'} />))}</Row>
             <Field label="Notes" value={notes} onChangeText={setNotes} multiline placeholder="Observations, feedback..." />
@@ -237,7 +248,7 @@ export function ProductDemoScreen() {
                 {info?.farmer_name || d.farmer_name ? <Text style={{ color: colors.muted }}>Farmer: {info?.farmer_name ?? d.farmer_name}</Text> : null}
                 {outcomeForCard ? <Text style={{ color: colors.warning }}>Outcome: {outcomeForCard}</Text> : null}
                 {notesForCard ? <Text style={{ color: colors.muted }}>Notes: {notesForCard}</Text> : null}
-                {d.demo_date ? <Text style={{ color: colors.muted, fontSize: 12 }}>{d.demo_date}</Text> : null}
+                {d.demo_date ? <Text style={{ color: colors.muted, fontSize: 12 }}>{shortDay(apiDay(d.demo_date))}</Text> : null}
                 {d.proof_image ? <Text style={{ color: colors.success, fontSize: 12 }}>✅ Proof submitted</Text> : null}
                 <AppButton label="Edit Demo" onPress={() => startEdit(d)} variant="secondary" />
               </Card>

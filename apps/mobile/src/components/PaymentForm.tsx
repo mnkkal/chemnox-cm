@@ -1,14 +1,20 @@
-﻿import { useMemo, useState } from 'react';
+import { useMemo, useState } from 'react';
 import { ScrollView, Text, View } from 'react-native';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import { dayKey } from '../utils/dates';
 import { api } from '../api/client';
-import { AppButton, Card, EmptyState, Field, LoadingBlock, Row, Screen } from '../components/ui';
-import { PickerModal } from '../components/PickerModal';
+import { AppButton, Chips, Card, Field, LoadingBlock, Row, Screen } from './ui';
+import { PickerModal } from './PickerModal';
 import { colors, spacing } from '../theme/theme';
 
 const PAYMENT_MODES = ['cash', 'upi', 'bank_transfer'] as const;
+const PAYMENT_MODE_OPTIONS = [
+  { value: 'cash', label: 'Cash' },
+  { value: 'upi', label: 'UPI' },
+  { value: 'bank_transfer', label: 'Bank transfer' },
+];
 
-export function PaymentsScreen() {
+export function PaymentForm({ onSaved, onCancel }: { onSaved: () => void; onCancel: () => void }) {
   const queryClient = useQueryClient();
   const orders = useQuery({ queryKey: ['orders'], queryFn: api.orders });
   const shops = useQuery({ queryKey: ['shops'], queryFn: api.shops });
@@ -20,7 +26,7 @@ export function PaymentsScreen() {
   const [amount, setAmount] = useState('');
   const [mode, setMode] = useState<string>('cash');
   const [refNo, setRefNo] = useState('');
-  const [paymentDate, setPaymentDate] = useState(new Date().toISOString().slice(0, 10));
+  const [paymentDate, setPaymentDate] = useState(dayKey(new Date()));
   const [notes, setNotes] = useState('');
   const [errors, setErrors] = useState<string[]>([]);
 
@@ -60,9 +66,10 @@ export function PaymentsScreen() {
     },
     onSuccess: () => {
       setOrderId(null); setShopId(null); setAmount(''); setRefNo(''); setNotes('');
-      setPaymentDate(new Date().toISOString().slice(0, 10)); setErrors([]);
+      setPaymentDate(dayKey(new Date())); setErrors([]);
       queryClient.invalidateQueries({ queryKey: ['orders'] });
       queryClient.invalidateQueries({ queryKey: ['payments'] });
+      onSaved();
     },
     onError: (err: Error) => setErrors([err.message]),
   });
@@ -73,7 +80,7 @@ export function PaymentsScreen() {
     : '';
 
   return (
-    <Screen title="Payments" subtitle="Record a payment against an order.">
+    <Screen background={colors.surface} edges={['left', 'right']} title="Record payment" subtitle="Log money collected from a shop.">
       <PickerModal
         visible={shopModal} title="Select Shop"
         items={shopItems} searchPlaceholder="Search shops..."
@@ -99,7 +106,7 @@ export function PaymentsScreen() {
         onClose={() => setOrderModal(false)}
       />
 
-      <ScrollView keyboardShouldPersistTaps="handled">
+      <ScrollView keyboardShouldPersistTaps="handled" contentContainerStyle={{ gap: 12 }}>
         <Card>
           <Field label="Order (optional)" value={selectedOrder ? `#${selectedOrder.increment_id ?? selectedOrder.id}` : ''} onPress={() => setOrderModal(true)} placeholder="Tap to select order if collecting against one" editable={false} />
           <Field label="Shop *" value={selectedShop?.label ?? ''} onPress={() => setShopModal(true)} placeholder="Auto-filled from order, or tap to filter orders" editable={false} />
@@ -110,7 +117,7 @@ export function PaymentsScreen() {
           </Row>
           <Field label="Amount *" value={amount} onChangeText={setAmount} placeholder="0.00" keyboardType="numeric" />
           <Text style={{ color: colors.ink, fontWeight: '700', fontSize: 13, marginTop: 8, marginBottom: 4 }}>Payment Mode *</Text>
-          <Row>{PAYMENT_MODES.map((m) => (<AppButton key={m} label={m} onPress={() => setMode(m)} variant={mode === m ? 'primary' : 'ghost'} />))}</Row>
+          <Chips options={PAYMENT_MODE_OPTIONS} value={mode} onChange={(value) => setMode(value as typeof mode)} />
           <Field label="Reference No" value={refNo} onChangeText={setRefNo} placeholder="Optional (UPI ref, bank ref)" />
           <Field label="Payment Date *" value={paymentDate} onChangeText={setPaymentDate} placeholder="YYYY-MM-DD" />
           <Field label="Notes" value={notes} onChangeText={setNotes} multiline placeholder="Optional notes" />
@@ -130,6 +137,7 @@ export function PaymentsScreen() {
             </View>
           ) : null}
           {orderId && effectiveShopId ? <Text style={{ color: colors.muted, fontSize: 12 }}>Payment is allowed after the field officer has checked in to this shop.</Text> : null}
+          <AppButton label="Cancel" onPress={onCancel} variant="ghost" />
         </Card>
         {shops.isLoading || orders.isLoading ? <LoadingBlock label="Loading shops & orders..." /> : null}
       </ScrollView>

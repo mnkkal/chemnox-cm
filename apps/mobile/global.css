@@ -1,0 +1,36 @@
+@import 'tailwindcss';
+@import 'uniwind';
+
+/* Chemnox colours for the gluestack components. Keep in step with src/theme/theme.ts. */
+@theme {
+  --color-primary: #12151b;
+  --color-primary-foreground: #ffffff;
+  --color-secondary: #f3f2ef;
+  --color-secondary-foreground: #12151b;
+  --color-background: #ffffff;
+  --color-canvas: #fdedd3;
+  --color-peach: #fde6c6;
+  --color-mint: #dfebea;
+  --color-sky: #e5f3fe;
+  --color-highlight: #0b5fff;
+  --color-glow: #fde3d8;
+  --color-foreground: #12151b;
+  --color-card: #ffffff;
+  --color-popover: #ffffff;
+  --color-popover-foreground: #12151b;
+  --color-muted: #f6f6f5;
+  --color-muted-foreground: #67645f;
+  --color-accent: #f3f2ef;
+  --color-accent-foreground: #12151b;
+  --color-destructive: #b91c1c;
+  --color-success: #15803d;
+  --color-warning: #b45309;
+  --color-outline: #c3c5d8;
+  --color-success-soft: #dcfce7;
+  --color-success-ink: #14532d;
+  --color-warning-soft: #fef3c7;
+  --color-warning-ink: #78350f;
+  --color-border: #ebe8e2;
+  --color-input: #dedad2;
+  --color-ring: #12151b;
+}

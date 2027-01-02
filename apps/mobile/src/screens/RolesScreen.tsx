@@ -113,7 +113,7 @@ export function RolesScreen() {
   };
 
   return (
-    <Screen title="Role Management" subtitle="Configure field force access levels and permissions.">
+    <Screen edges={['left', 'right']} title="Role Management" subtitle="Configure field force access levels and permissions.">
       <Row style={{ justifyContent: 'flex-end' }}>
         <AppButton label="+ Create Role" onPress={() => openForm()} variant="primary" />
       </Row>
@@ -122,6 +122,7 @@ export function RolesScreen() {
         <LoadingBlock label="Loading roles..." />
       ) : (
         <FlatList
+          scrollEnabled={false}
           data={rolesData?.roles || []}
           keyExtractor={(item) => String(item.id)}
           contentContainerStyle={{ gap: spacing.md, paddingBottom: spacing.xl }}

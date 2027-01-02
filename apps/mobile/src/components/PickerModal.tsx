@@ -1,6 +1,12 @@
 import { useState, useMemo } from 'react';
-import { FlatList, Modal, Pressable, Text, TextInput, View } from 'react-native';
-import { colors, spacing } from '../theme/theme';
+import { FlatList, Modal } from 'react-native';
+import { Feather } from '@expo/vector-icons';
+import { colors } from '../theme/theme';
+import { Box } from './gluestack/box';
+import { HStack } from './gluestack/hstack';
+import { Input, InputField, InputSlot } from './gluestack/input';
+import { Pressable } from './gluestack/pressable';
+import { Text } from './gluestack/text';
 
 type PickerItem = {
   id: number | string;
@@ -29,27 +35,32 @@ export function PickerModal({ visible, title, items, searchPlaceholder, onSelect
 
   return (
     <Modal visible={visible} animationType="slide" transparent onRequestClose={onClose}>
-      <View style={{ flex: 1, backgroundColor: 'rgba(0,0,0,0.4)', justifyContent: 'flex-end' }}>
-        <View style={{ backgroundColor: colors.surface, borderTopLeftRadius: 16, borderTopRightRadius: 16, maxHeight: '80%', paddingBottom: 32 }}>
-          <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', padding: spacing.lg, borderBottomWidth: 1, borderBottomColor: colors.line }}>
-            <Text style={{ color: colors.ink, fontSize: 18, fontWeight: '800' }}>{title}</Text>
-            <Pressable onPress={() => { setQuery(''); onClose(); }}>
-              <Text style={{ color: colors.primary, fontWeight: '700', fontSize: 15 }}>Close</Text>
+      <Box className="flex-1 justify-end bg-black/40">
+        <Box className="max-h-[80%] rounded-t-2xl bg-card pb-8">
+          <HStack className="items-center justify-between border-b border-border p-4">
+            <Text size="lg" bold>{title}</Text>
+            <Pressable onPress={() => { setQuery(''); onClose(); }} hitSlop={12} accessibilityRole="button" accessibilityLabel="Close">
+              <Feather name="x" size={22} color={colors.muted} />
             </Pressable>
-          </View>
-          <TextInput
-            style={{ margin: spacing.lg, minHeight: 42, borderWidth: 1, borderColor: colors.line, borderRadius: 8, paddingHorizontal: spacing.md, backgroundColor: colors.canvas, color: colors.ink, fontSize: 15 }}
-            placeholder={searchPlaceholder ?? 'Search...'}
-            placeholderTextColor="#94a3b8"
-            autoCapitalize="none"
-            autoCorrect={false}
-            value={query}
-            onChangeText={setQuery}
-          />
+          </HStack>
+          <Box className="p-4">
+            <Input className="min-h-12 rounded-lg bg-background">
+              <InputSlot><Feather name="search" size={18} color={colors.muted} /></InputSlot>
+              <InputField
+                className="text-base"
+                placeholder={searchPlaceholder ?? 'Search...'}
+                placeholderTextColor="#94a3b8"
+                autoCapitalize="none"
+                autoCorrect={false}
+                value={query}
+                onChangeText={setQuery}
+              />
+            </Input>
+          </Box>
           {filtered.length === 0 ? (
-            <View style={{ padding: spacing.xl, alignItems: 'center' }}>
-              <Text style={{ color: colors.muted }}>{emptyMessage ?? 'No items found'}</Text>
-            </View>
+            <Box className="items-center p-6">
+              <Text className="text-muted-foreground">{emptyMessage ?? 'No items found'}</Text>
+            </Box>
           ) : (
             <FlatList
               data={filtered}
@@ -59,18 +70,17 @@ export function PickerModal({ visible, title, items, searchPlaceholder, onSelect
               renderItem={({ item }) => (
                 <Pressable
                   onPress={() => { setQuery(''); onSelect(item); }}
-                  style={({ pressed }) => [
-                    { paddingHorizontal: spacing.lg, paddingVertical: spacing.md, borderBottomWidth: 1, borderBottomColor: colors.line, backgroundColor: pressed ? colors.canvas : colors.surface },
-                  ]}
+                  accessibilityRole="button"
+                  className="border-b border-border px-4 py-3 active:bg-accent"
                 >
-                  <Text style={{ color: colors.ink, fontWeight: '700', fontSize: 15 }}>{item.label}</Text>
-                  {item.sublabel ? <Text style={{ color: colors.muted, fontSize: 12, marginTop: 2 }}>{item.sublabel}</Text> : null}
+                  <Text className="font-semibold">{item.label}</Text>
+                  {item.sublabel ? <Text size="xs" className="text-muted-foreground">{item.sublabel}</Text> : null}
                 </Pressable>
               )}
             />
           )}
-        </View>
-      </View>
+        </Box>
+      </Box>
     </Modal>
   );
 }

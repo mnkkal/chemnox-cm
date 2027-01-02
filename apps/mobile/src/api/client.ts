@@ -1,7 +1,7 @@
 import { Platform } from 'react-native';
 import * as ImagePicker from 'expo-image-picker';
 import { useAuthStore } from '../store/authStore';
-import type { AttendanceStatus, Expense, GtinLookup, Order, Product, ProductBatch, Shop, Task, User } from '../types';
+import type { AttendanceStatus, Expense, GtinLookup, Order, Product, PaymentRecord, ProductBatch, Shop, ShopVisit, StoreProductPage, Task, User } from '../types';
 
 export type ApiErrorPayload = {
   message?: string;
@@ -62,6 +62,26 @@ export async function apiRequest<T>(path: string, init: RequestInit = {}): Promi
   return data as T;
 }
 
+/**
+ * A few products from the website's public catalog API, for the welcome screen.
+ * It lives outside `/api/v1` and needs no login, so no employee token is sent.
+ */
+async function storeProducts({ signal }: { signal?: AbortSignal }): Promise<StoreProductPage> {
+  // Lets a local build show live pictures while signing in to a local backend.
+  const baseUrl = normalizeBaseUrl(process.env.EXPO_PUBLIC_STORE_API_URL || useAuthStore.getState().apiBaseUrl);
+  const response = await fetch(`${baseUrl}/api/products?page=1&limit=12&sort=name-asc`, {
+    headers: { Accept: 'application/json' },
+    credentials: 'omit',
+    signal,
+  });
+
+  if (!response.ok) {
+    throw new ApiError(response.status);
+  }
+
+  return response.json();
+}
+
 function mimeTypeFromUri(uri: string): string {
   const ext = uri.split('.').pop()?.toLowerCase() ?? '';
   const mimeMap: Record<string, string> = {
@@ -119,6 +139,24 @@ function normalizeProductsPath(value: string) {
 
 const PRODUCTS_PATH = normalizeProductsPath(process.env.EXPO_PUBLIC_PRODUCTS_PATH || '/products');
 
+type ProductList = { products: Product[]; total: number; page: number };
+
+function productsPage(page = 1, perPage = 50, signal?: AbortSignal) {
+  return apiRequest<ProductList>(`${PRODUCTS_PATH}?page=${page}&per_page=${perPage}`, { signal });
+}
+
+/** The whole catalogue, for pickers that search the list on the phone. */
+async function allProducts({ signal }: { signal?: AbortSignal } = {}): Promise<ProductList> {
+  const perPage = 100;
+  const first = await productsPage(1, perPage, signal);
+  const pages = Math.ceil(first.total / perPage);
+  const rest = await Promise.all(
+    Array.from({ length: Math.max(0, pages - 1) }, (_, index) => productsPage(index + 2, perPage, signal)),
+  );
+
+  return { ...first, products: [first, ...rest].flatMap((list) => list.products) };
+}
+
 export const api = {
   me: () => apiRequest<User>('/auth/me'),
 
@@ -152,6 +190,7 @@ export const api = {
     body: JSON.stringify(body),
   }),
 
+  visits: () => apiRequest<{ visits: ShopVisit[] }>('/visits'),
   checkIn: (body: { shop_id: number; latitude: number; longitude: number }) =>
     apiRequest<{ success: boolean; visit_id: number }>('/visits/checkin', {
       method: 'POST',
@@ -177,6 +216,7 @@ export const api = {
     body: JSON.stringify(body),
   }),
 
+  payments: () => apiRequest<{ payments: PaymentRecord[] }>('/payments'),
   createPayment: (body: { order_id?: number; shop_id: number; amount: number; payment_mode: string; reference_no?: string; payment_date: string; notes?: string }) =>
     apiRequest<{ success: boolean; payment_id: number }>('/payments', {
       method: 'POST',
@@ -191,9 +231,9 @@ export const api = {
       body: JSON.stringify(body),
     }),
 
-  products: () => apiRequest<{ products: Product[]; total: number; page: number }>(PRODUCTS_PATH),
-  productsPage: (page = 1, perPage = 50, signal?: AbortSignal) =>
-    apiRequest<{ products: Product[]; total: number; page: number }>(`${PRODUCTS_PATH}?page=${page}&per_page=${perPage}`, { signal }),
+  storeProducts,
+  products: allProducts,
+  productsPage,
   searchProducts: (query: string, signal?: AbortSignal) =>
     apiRequest<{ products: Product[] }>(`${PRODUCTS_PATH}/search?q=${encodeURIComponent(query)}`, { signal }),
 
