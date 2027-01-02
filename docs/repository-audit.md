@@ -118,7 +118,7 @@ After:
 
 ## 5. Changes
 
-[restructure-file-list.txt](restructure-file-list.txt) lists every moved, added, changed and deleted file.
+Commit `5a4a754` contains every moved, added, changed and deleted file.
 
 | Change | Reason |
 |---|---|
