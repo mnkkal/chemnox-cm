@@ -1,9 +1,10 @@
-﻿import { useState } from 'react';
+import { useState } from 'react';
 import { ScrollView, Text, View } from 'react-native';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import * as Location from 'expo-location';
+import { apiDay } from '../utils/dates';
 import { api } from '../api/client';
-import { AppButton, Badge, Card, EmptyState, LoadingBlock, Row, Screen } from '../components/ui';
+import { AppButton, Badge, Card, EmptyState, LoadingBlock, Pill, Row, Screen } from '../components/ui';
 import { colors, spacing } from '../theme/theme';
 
 export function AttendanceScreen() {
@@ -59,20 +60,23 @@ export function AttendanceScreen() {
   };
 
   return (
-    <Screen title="Attendance" subtitle="Start, pause, and end your work day.">
-      <ScrollView keyboardShouldPersistTaps="handled">
+    <Screen edges={['left', 'right']} title="Attendance" subtitle="Start, pause, and end your work day.">
+      <ScrollView keyboardShouldPersistTaps="handled" contentContainerStyle={{ gap: 12 }}>
         {status.isLoading ? <LoadingBlock /> : null}
         {!status.isLoading && !s ? <EmptyState title="No status" message="Could not load attendance status." /> : null}
         {s ? (
           <>
-            <Card>
-              <Text style={{ color: colors.ink, fontSize: 22, fontWeight: '900' }}>
-                Status: <Badge label={s.status === 'active' ? 'Active' : isCompleted ? 'Completed' : isOnBreak ? 'On Break' : 'Not Started'}
+            <Card style={{ backgroundColor: '#ffffff', padding: 20, gap: 12 }}>
+              <Row>
+                <Badge label={isActive ? 'Active' : isCompleted ? 'Completed' : isOnBreak ? 'On break' : 'Not started'}
                   tone={isActive ? 'success' : isOnBreak ? 'warning' : isCompleted ? 'neutral' : 'danger'} />
-              </Text>
-              <Text style={{ color: colors.muted, fontSize: 16 }}>Today: {formatHours(s.total_hours)}</Text>
-              {s.total_break_minutes != null ? <Text style={{ color: colors.muted }}>Break: {s.total_break_minutes} min</Text> : null}
-              {s.started_at ? <Text style={{ color: colors.muted }}>Started: {s.started_at}</Text> : null}
+                {s.started_at ? <Pill icon="play" label={`Started ${s.started_at}`} /> : null}
+                {s.total_break_minutes ? <Pill icon="coffee" label={`${s.total_break_minutes} min break`} /> : null}
+              </Row>
+              <View>
+                <Text style={{ color: colors.ink, fontSize: 40, fontWeight: '700' }}>{formatHours(s.total_hours ?? 0)}</Text>
+                <Text style={{ color: colors.muted }}>Worked today</Text>
+              </View>
               {error ? <Text style={{ color: colors.danger, marginTop: 8 }}>{error}</Text> : null}
             </Card>
 
@@ -100,7 +104,7 @@ export function AttendanceScreen() {
           <Card key={r.id}>
             <Row>
               <Badge label={r.status === 'paused' ? 'On Break' : r.status ?? 'completed'} tone={r.status === 'active' ? 'success' : r.status === 'paused' ? 'warning' : 'neutral'} />
-              <Text style={{ color: colors.ink, fontWeight: '700' }}>{r.date ?? r.created_at?.slice(0, 10)}</Text>
+              <Text style={{ color: colors.ink, fontWeight: '700' }}>{apiDay(r.date ?? r.created_at)}</Text>
             </Row>
             <Text style={{ color: colors.muted }}>Hours: {formatHours(r.total_hours)}</Text>
             {r.total_break_minutes != null ? <Text style={{ color: colors.muted }}>Break: {r.total_break_minutes} min</Text> : null}

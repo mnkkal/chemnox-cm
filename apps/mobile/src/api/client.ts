@@ -1,7 +1,7 @@
 import { Platform } from 'react-native';
 import * as ImagePicker from 'expo-image-picker';
 import { useAuthStore } from '../store/authStore';
-import type { AttendanceStatus, Expense, GtinLookup, Order, Product, ProductBatch, Shop, Task, User } from '../types';
+import type { AttendanceStatus, Expense, GtinLookup, Order, Product, PaymentRecord, ProductBatch, Shop, ShopVisit, StoreCategory, StoreProductPage, Task, User } from '../types';
 
 export type ApiErrorPayload = {
   message?: string;
@@ -60,6 +60,54 @@ export async function apiRequest<T>(path: string, init: RequestInit = {}): Promi
   }
 
   return data as T;
+}
+
+const SKU_PATTERN = /^[a-z]{2,5}-\d+$/i;
+
+function normalizePath(value: string) {
+  const cleaned = value.trim().replace(/^\/+|\/+$/g, '');
+  return cleaned ? `/${cleaned}` : '/api/v1/products';
+}
+
+const PRODUCTS_PATH = normalizePath(process.env.EXPO_PUBLIC_PRODUCTS_PATH || '/api/v1/products');
+
+/**
+ * Products from the website's public catalog API. It lives outside `/api/v1`
+ * and needs no login, so the employee token is deliberately not sent.
+ */
+async function storeProducts({ page, search, categoryId, signal }: {
+  page: number;
+  search: string;
+  categoryId?: number | null;
+  signal?: AbortSignal;
+}): Promise<StoreProductPage> {
+  const params = [`page=${page}`, 'limit=12', 'sort=name-asc'];
+
+  if (search) {
+    // The website's `query` only matches names, so product codes use the SKU filter.
+    params.push(`${SKU_PATTERN.test(search) ? 'sku' : 'query'}=${encodeURIComponent(search)}`);
+  }
+
+  if (categoryId) params.push(`category_id=${categoryId}`);
+
+  return storeRequest<StoreProductPage>(`${PRODUCTS_PATH}?${params.join('&')}`, signal, { rawPath: true });
+}
+
+async function storeRequest<T>(path: string, signal?: AbortSignal, options?: { rawPath?: boolean }): Promise<T> {
+  // Lets a local build show the live catalog while signing in to a local backend.
+  const baseUrl = normalizeBaseUrl(process.env.EXPO_PUBLIC_STORE_API_URL || useAuthStore.getState().apiBaseUrl);
+  const url = options?.rawPath ? `${baseUrl}${path}` : `${baseUrl}/api${path}`;
+  const response = await fetch(url, {
+    headers: { Accept: 'application/json' },
+    credentials: 'omit',
+    signal,
+  });
+
+  if (!response.ok) {
+    throw new ApiError(response.status);
+  }
+
+  return response.json();
 }
 
 function mimeTypeFromUri(uri: string): string {
@@ -144,6 +192,7 @@ export const api = {
     body: JSON.stringify(body),
   }),
 
+  visits: () => apiRequest<{ visits: ShopVisit[] }>('/visits'),
   checkIn: (body: { shop_id: number; latitude: number; longitude: number }) =>
     apiRequest<{ success: boolean; visit_id: number }>('/visits/checkin', {
       method: 'POST',
@@ -169,6 +218,7 @@ export const api = {
     body: JSON.stringify(body),
   }),
 
+  payments: () => apiRequest<{ payments: PaymentRecord[] }>('/payments'),
   createPayment: (body: { order_id?: number; shop_id: number; amount: number; payment_mode: string; reference_no?: string; payment_date: string; notes?: string }) =>
     apiRequest<{ success: boolean; payment_id: number }>('/payments', {
       method: 'POST',
@@ -183,8 +233,13 @@ export const api = {
       body: JSON.stringify(body),
     }),
 
+  storeProducts,
+  storeCategories: ({ signal }: { signal?: AbortSignal }) => storeRequest<{ data: StoreCategory[] }>('/categories?limit=50', signal),
   products: () => apiRequest<{ products: Product[]; total: number; page: number }>('/products'),
-  searchProducts: (query: string) => apiRequest<{ products: Product[] }>(`/products/search?q=${encodeURIComponent(query)}`),
+  productsPage: (page = 1, perPage = 50, signal?: AbortSignal) =>
+    apiRequest<{ products: Product[]; total: number; page: number }>(`/products?page=${page}&per_page=${perPage}`, { signal }),
+  searchProducts: (query: string, signal?: AbortSignal) =>
+    apiRequest<{ products: Product[] }>(`/products/search?q=${encodeURIComponent(query)}`, { signal }),
 
   orderDetail: (id: number) => apiRequest<{ order: any }>(`/orders/${id}`),
   updateOrder: (id: number, body: any) =>

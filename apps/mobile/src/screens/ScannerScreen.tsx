@@ -13,7 +13,7 @@ export function ScannerScreen() {
   const lookup = useQuery({ queryKey: ['gtin', code], queryFn: () => api.lookupGtin(code), enabled: code.trim().length > 0 });
 
   return (
-    <Screen title="GTIN Scanner" subtitle="Scan product QR/barcode or enter the code manually.">
+    <Screen edges={['left', 'right']} title="GTIN Scanner" subtitle="Scan product QR/barcode or enter the code manually.">
       <Field label="Manual code" value={code} onChangeText={setCode} autoCapitalize="characters" />
       <AppButton label={cameraEnabled ? 'Hide camera' : 'Open camera'} onPress={async () => {
         if (!permission?.granted) {

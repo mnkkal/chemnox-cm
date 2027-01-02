@@ -6,6 +6,7 @@ use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Routing\Controller;
 use Illuminate\Support\Facades\Auth;
+use Webkul\PaymentCollection\Models\Payment;
 use Webkul\PaymentCollection\Repositories\PaymentRepository;
 use Webkul\Sales\Models\Order;
 use Webkul\ShopManagement\Models\Visit;
@@ -21,6 +22,32 @@ class PaymentController extends Controller
     {
         $this->paymentRepository = $paymentRepository;
         $this->shopRepository = $shopRepository;
+    }
+
+    /**
+     * Latest payments collected by the signed-in employee.
+     */
+    public function index(): JsonResponse
+    {
+        $payments = Payment::with('shop:id,name')
+            ->where('collected_by', Auth::id())
+            ->orderByDesc('payment_date')
+            ->orderByDesc('id')
+            ->limit(100)
+            ->get();
+
+        return response()->json([
+            'payments' => $payments->map(fn ($p) => [
+                'id' => $p->id,
+                'shop_id' => $p->shop_id,
+                'shop_name' => $p->shop?->name,
+                'order_id' => $p->order_id,
+                'amount' => $p->amount,
+                'mode' => $p->payment_mode,
+                'date' => $p->payment_date?->toDateString(),
+                'reference_no' => $p->reference_no,
+            ]),
+        ]);
     }
 
     public function store(Request $request): JsonResponse

@@ -1,6 +1,7 @@
 import { Text, View } from 'react-native';
 import { useQuery } from '@tanstack/react-query';
 import { useRoute, useNavigation, RouteProp } from '@react-navigation/native';
+import { apiDay } from '../utils/dates';
 import { api } from '../api/client';
 import { AppButton, Badge, Card, LoadingBlock, Row, Screen } from '../components/ui';
 import { colors, spacing } from '../theme/theme';
@@ -18,14 +19,14 @@ export function OrderDetailScreen() {
     queryFn: () => api.orderDetail(orderId),
   });
 
-  if (isLoading) return <Screen title="Order"><LoadingBlock label="Loading order..." /></Screen>;
-  if (error || !data?.order) return <Screen title="Order"><Card><Text style={{ color: colors.danger }}>Order not found</Text><AppButton label="Go back" onPress={() => navigation.goBack()} variant="ghost" /></Card></Screen>;
+  if (isLoading) return <Screen edges={['left', 'right']} title="Order"><LoadingBlock label="Loading order..." /></Screen>;
+  if (error || !data?.order) return <Screen edges={['left', 'right']} title="Order"><Card><Text style={{ color: colors.danger }}>Order not found</Text><AppButton label="Go back" onPress={() => navigation.goBack()} variant="ghost" /></Card></Screen>;
 
   const order = data.order;
   const isPending = order.status === 'pending_approval';
 
   return (
-    <Screen title={`Order #${order.increment_id ?? order.id}`} subtitle={`Created ${order.created_at?.slice(0, 10) ?? ''}`}>
+    <Screen edges={['left', 'right']} title={`Order #${order.increment_id ?? order.id}`} subtitle={`Created ${apiDay(order.created_at)}`}>
       <Card>
         <Row>
           <Badge label={order.status_label ?? order.status} tone={isPending ? 'warning' : order.status === 'approved' ? 'success' : 'neutral'} />

@@ -1,6 +1,9 @@
 <?php
 
+use Webkul\PaymentCollection\Models\Payment;
 use Webkul\Product\Models\Product;
+use Webkul\ShopManagement\Models\Shop;
+use Webkul\ShopManagement\Models\Visit;
 use Webkul\User\Models\Admin;
 
 use function Pest\Laravel\getJson;
@@ -26,6 +29,8 @@ it('returns 401 for protected endpoints without token', function ($url, $method)
     ['/api/v1/expenses', 'GET'],
     ['/api/v1/shops', 'GET'],
     ['/api/v1/orders', 'GET'],
+    ['/api/v1/visits', 'GET'],
+    ['/api/v1/payments', 'GET'],
     ['/api/v1/products', 'GET'],
     ['/api/v1/product-demos', 'POST'],
 ]);
@@ -122,4 +127,66 @@ it('returns order list with shop_id and customer fields', function () {
     if (count($orders) > 0) {
         expect($orders[0])->toHaveKeys(['id', 'shop_id', 'customer_first_name', 'customer_email']);
     }
+});
+
+it('lists only the signed-in employee\'s visits from today and open ones', function () {
+    $shop = Shop::factory()->create();
+    $other = Admin::factory()->create(['status' => 1]);
+    $visit = fn ($user, $day, $closed) => Visit::create([
+        'shop_id' => $shop->id,
+        'user_id' => $user->id,
+        'check_in_time' => $day,
+        'check_out_time' => $closed ? $day : null,
+        'visit_date' => $day->toDateString(),
+    ]);
+
+    $today = $visit($this->admin, now(), true);
+    $stillOpen = $visit($this->admin, now()->subDays(2), false);
+    $visit($this->admin, now()->subDays(2), true);
+    $visit($other, now(), true);
+
+    $ids = collect(getJson('/api/v1/visits', $this->headers)->assertOk()->json('visits'))->pluck('id');
+
+    expect($ids->sort()->values()->all())->toBe([$today->id, $stillOpen->id]);
+});
+
+it('lists only payments collected by the signed-in employee', function () {
+    $shop = Shop::factory()->create();
+    $other = Admin::factory()->create(['status' => 1]);
+    $pay = fn ($user) => Payment::create([
+        'shop_id' => $shop->id,
+        'collected_by' => $user->id,
+        'amount' => 250,
+        'payment_mode' => 'cash',
+        'payment_date' => now()->toDateString(),
+    ]);
+
+    $mine = $pay($this->admin);
+    $pay($other);
+
+    getJson('/api/v1/payments', $this->headers)
+        ->assertOk()
+        ->assertJsonCount(1, 'payments')
+        ->assertJsonPath('payments.0.id', $mine->id)
+        ->assertJsonPath('payments.0.shop_name', $shop->name)
+        ->assertJsonPath('payments.0.date', now()->toDateString());
+});
+
+it('records a payment without an order', function () {
+    $shop = Shop::factory()->create();
+    Visit::create([
+        'shop_id' => $shop->id,
+        'user_id' => $this->admin->id,
+        'check_in_time' => now(),
+        'visit_date' => now()->toDateString(),
+    ]);
+
+    $id = postJson('/api/v1/payments', [
+        'shop_id' => $shop->id,
+        'amount' => 250,
+        'payment_mode' => 'cash',
+        'payment_date' => now()->toDateString(),
+    ], $this->headers)->assertCreated()->json('payment_id');
+
+    expect(Payment::find($id)->order_id)->toBeNull();
 });

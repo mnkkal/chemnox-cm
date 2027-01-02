@@ -1,14 +1,18 @@
 import { useMemo } from 'react';
-import { Text } from 'react-native';
 import { useNavigation } from '@react-navigation/native';
 import { Feather } from '@expo/vector-icons';
-import { AppButton, Card, Row, Screen } from '../components/ui';
+import { Box } from '../components/gluestack/box';
+import { Card } from '../components/gluestack/card';
+import { Pressable } from '../components/gluestack/pressable';
+import { Text } from '../components/gluestack/text';
+import { AppButton, Avatar, IconName, IconTile, Screen } from '../components/ui';
 import { colors } from '../theme/theme';
 import { useAuthStore } from '../store/authStore';
 
 export function MoreScreen() {
   const navigation = useNavigation<any>();
   const user = useAuthStore((s) => s.user);
+  const signOut = useAuthStore((s) => s.signOut);
 
   const isAdmin = useMemo(() => {
     if (!user?.permissions) return false;
@@ -41,15 +45,28 @@ export function MoreScreen() {
 
   return (
     <Screen title="More" subtitle="Additional field-force tools.">
-      {items.map((item) => (
-        <Card key={item.route}>
-          <Row>
-            <Feather name={item.icon as keyof typeof Feather.glyphMap} size={22} color={colors.primary} />
-            <Text style={{ color: colors.ink, fontSize: 16, fontWeight: '900', flex: 1 }}>{item.label}</Text>
-            <AppButton label="Open" onPress={() => navigation.navigate(item.route)} variant="ghost" />
-          </Row>
-        </Card>
-      ))}
+      <Card className="flex-row items-center gap-3 bg-sky">
+        <Avatar name={user?.name ?? 'Team'} />
+        <Box className="flex-1">
+          <Text size="lg" bold numberOfLines={1}>{user?.name ?? 'Team'}</Text>
+          <Text size="sm" className="text-foreground/70" numberOfLines={1}>{user?.email}</Text>
+        </Box>
+      </Card>
+      <Card className="gap-0 overflow-hidden p-0">
+        {items.map((item, index) => (
+          <Pressable
+            key={item.route}
+            onPress={() => navigation.navigate(item.route)}
+            accessibilityRole="button"
+            className={`flex-row items-center gap-3 px-4 py-3 active:bg-accent ${index ? 'border-t border-border' : ''}`}
+          >
+            <IconTile name={item.icon as IconName} />
+            <Text className="flex-1 font-semibold">{item.label}</Text>
+            <Feather name="chevron-right" size={20} color={colors.muted} />
+          </Pressable>
+        ))}
+      </Card>
+      <AppButton label="Sign out" onPress={signOut} variant="ghost" />
     </Screen>
   );
 }

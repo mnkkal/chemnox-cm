@@ -79,6 +79,7 @@ Route::middleware('auth:sanctum')->group(function () {
     Route::post('/shops', [ShopController::class, 'store']);
 
     // Visits
+    Route::get('/visits', [VisitController::class, 'index']);
     Route::post('/visits/checkin', [VisitController::class, 'checkIn']);
     Route::post('/visits/checkout', [VisitController::class, 'checkOut']);
 
@@ -89,6 +90,7 @@ Route::middleware('auth:sanctum')->group(function () {
     Route::match(['put', 'patch'], '/orders/{id}', [OrderController::class, 'update']);
 
     // Payments
+    Route::get('/payments', [PaymentController::class, 'index']);
     Route::post('/payments', [PaymentController::class, 'store']);
     Route::get('/payments/ledger/{shopId}', [PaymentController::class, 'dealerLedger']);
 

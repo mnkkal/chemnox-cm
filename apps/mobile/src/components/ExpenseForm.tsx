@@ -1,26 +1,25 @@
-﻿import { useState } from 'react';
+import { useState } from 'react';
 import { ScrollView, Text, View } from 'react-native';
-import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import { useMutation, useQueryClient } from '@tanstack/react-query';
+import { dayKey } from '../utils/dates';
 import { api, pickImage, takePhoto } from '../api/client';
-import { AppButton, Badge, Card, EmptyState, Field, LoadingBlock, Row, Screen } from '../components/ui';
+import { AppButton, Card, Field, Row, Screen } from './ui';
 import { colors } from '../theme/theme';
 
 function today() {
-  return new Date().toISOString().slice(0, 10);
+  return dayKey(new Date());
 }
 
 const EXPENSE_CATEGORIES = ['travel', 'food', 'fuel', 'stationery', 'misc'];
 
-export function ExpensesScreen() {
+export function ExpenseForm({ onSaved, onCancel }: { onSaved: () => void; onCancel: () => void }) {
   const queryClient = useQueryClient();
-  const expenses = useQuery({ queryKey: ['expenses'], queryFn: api.expenses });
 
   const [category, setCategory] = useState('travel');
   const [amount, setAmount] = useState('');
   const [description, setDescription] = useState('');
   const [expenseDate, setExpenseDate] = useState(today());
   const [billImage, setBillImage] = useState<string | null>(null);
-  const [showForm, setShowForm] = useState(false);
 
   const create = useMutation({
     mutationFn: () =>
@@ -35,36 +34,14 @@ export function ExpensesScreen() {
       setAmount('');
       setDescription('');
       setBillImage(null);
-      setShowForm(false);
       queryClient.invalidateQueries({ queryKey: ['expenses'] });
+      onSaved();
     },
   });
 
-  if (!showForm) {
-    return (
-      <Screen title="Expenses" subtitle="Submit field expenses for approval.">
-        <AppButton label="+ New Expense" onPress={() => setShowForm(true)} />
-        {expenses.isLoading ? <LoadingBlock /> : null}
-        {expenses.data?.expenses.length === 0 ? <EmptyState title="No expenses" message="Tap '+ New Expense' to submit one." /> : null}
-        {expenses.data?.expenses.map((expense) => (
-          <Card key={expense.id}>
-            <Row>
-              <Badge label={expense.status} tone={expense.status === 'approved' ? 'success' : expense.status === 'rejected' ? 'danger' : 'warning'} />
-              {expense.bill_image ? <Text style={{ color: colors.primary, fontSize: 12 }}>📎 Bill</Text> : null}
-            </Row>
-            <Text style={{ color: colors.ink, fontWeight: '900', fontSize: 17 }}>₹{Number(expense.amount).toFixed(2)} · {expense.category}</Text>
-            <Text style={{ color: colors.muted }}>{expense.expense_date}</Text>
-            {expense.description ? <Text style={{ color: colors.muted }}>{expense.description}</Text> : null}
-            {expense.rejection_reason ? <Text style={{ color: colors.danger }}>Reason: {expense.rejection_reason}</Text> : null}
-          </Card>
-        ))}
-      </Screen>
-    );
-  }
-
   return (
-    <Screen title="New Expense" subtitle="Submit a field expense for approval.">
-      <ScrollView keyboardShouldPersistTaps="handled">
+    <Screen background={colors.surface} edges={['left', 'right']} title="Submit expense" subtitle="Travel, food, fuel and other field costs.">
+      <ScrollView keyboardShouldPersistTaps="handled" contentContainerStyle={{ gap: 12 }}>
         <Card>
           <Text style={{ color: colors.ink, fontWeight: '700', fontSize: 13, marginBottom: 6 }}>Category</Text>
           <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 6 }}>
@@ -98,9 +75,8 @@ export function ExpensesScreen() {
             disabled={!category || !amount || !expenseDate}
           />
           {create.error ? <Text style={{ color: colors.danger }}>{create.error instanceof Error ? create.error.message : 'Submit failed'}</Text> : null}
-          {create.isSuccess ? <Text style={{ color: colors.success, fontWeight: '900' }}>Expense submitted for approval!</Text> : null}
 
-          <AppButton label="Back" onPress={() => setShowForm(false)} variant="ghost" />
+          <AppButton label="Cancel" onPress={onCancel} variant="ghost" />
         </Card>
       </ScrollView>
     </Screen>

@@ -12,6 +12,28 @@ use Webkul\ShopManagement\Models\Visit;
 
 class VisitController extends Controller
 {
+    /**
+     * The signed-in employee's visits today, plus any visit still open from before.
+     */
+    public function index(): JsonResponse
+    {
+        $visits = Visit::where('user_id', Auth::id())
+            ->where(fn ($query) => $query
+                ->whereDate('visit_date', Carbon::today())
+                ->orWhereNull('check_out_time'))
+            ->orderByDesc('id')
+            ->get();
+
+        return response()->json([
+            'visits' => $visits->map(fn ($v) => [
+                'id' => $v->id,
+                'shop_id' => $v->shop_id,
+                'check_in_time' => $v->check_in_time,
+                'check_out_time' => $v->check_out_time,
+            ]),
+        ]);
+    }
+
     public function checkIn(Request $request): JsonResponse
     {
         $user = Auth::user();

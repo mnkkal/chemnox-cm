@@ -23,7 +23,7 @@ export function FieldOfficerMapScreen() {
   };
 
   return (
-    <Screen title="Field Officers" subtitle="Live locations of field team members.">
+    <Screen edges={['left', 'right']} title="Field Officers" subtitle="Live locations of field team members.">
       <Row>
         <AppButton label="Refresh" onPress={() => refetch()} variant="ghost" />
       </Row>

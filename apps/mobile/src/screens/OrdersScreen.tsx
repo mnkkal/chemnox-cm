@@ -1,9 +1,13 @@
-﻿import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { Modal, Pressable, FlatList, ScrollView, Text, TextInput, View } from 'react-native';
 import { useNavigation, useRoute, RouteProp } from '@react-navigation/native';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import { apiDay, shortDay } from '../utils/dates';
 import { api } from '../api/client';
+import { HStack } from '../components/gluestack/hstack';
+import { Text as GText } from '../components/gluestack/text';
 import { PickerModal } from '../components/PickerModal';
+import { ShopsOrdersHeader } from '../components/ShopsOrdersHeader';
 import { AppButton, Badge, Card, EmptyState, Field, LoadingBlock, Row, Screen } from '../components/ui';
 import { colors, spacing } from '../theme/theme';
 import type { Order, Product, Shop } from '../types';
@@ -169,26 +173,44 @@ export function OrdersScreen() {
     : cart.length === 0 ? 'Add at least one product'
     : '';
 
-  const OrderCard = ({ order }: { order: Order }) => (
-    <Pressable onPress={() => (navigation as any).navigate('OrderDetail', { orderId: order.id })}>
-      <Card>
-        <Row>
-          <Badge label={order.status_label ?? order.status} tone={order.status === 'pending_approval' ? 'warning' : 'neutral'} />
-          <Text style={{ color: colors.muted }}>#{order.increment_id ?? order.id}</Text>
-        </Row>
-        <Text style={{ color: colors.ink, fontSize: 18, fontWeight: '900' }}>₹{Number(order.grand_total).toFixed(2)}</Text>
-        {order.customer_first_name ? <Text style={{ color: colors.muted }}>{order.customer_first_name}</Text> : null}
-        <Text style={{ color: colors.muted }}>{order.items_count ?? 0} items · {order.created_at?.slice(0, 10) ?? ''}</Text>
-      </Card>
-    </Pressable>
-  );
+  const OrderCard = ({ order }: { order: Order }) => {
+    const approved = ['approved', 'processing', 'completed'].includes(order.status);
+    const waiting = order.status === 'pending_approval' || order.status === 'pending';
+    const failed = ['canceled', 'cancelled', 'rejected', 'closed', 'fraud'].includes(order.status);
+    const units = Number(order.items_count ?? 0);
+    const shop = shops.data?.shops.find((item: Shop) => item.id === order.shop_id);
+
+    return (
+      <Pressable
+        onPress={() => navigation.navigate('OrderDetail', { orderId: order.id })}
+        accessibilityRole="button"
+        accessibilityLabel={`Order ${order.increment_id ?? order.id}`}
+      >
+        <Card style={approved ? { backgroundColor: colors.mint, padding: 20 } : { borderWidth: 1, borderColor: colors.outline, padding: 20 }}>
+          <HStack className="items-center justify-between gap-2">
+            <GText size="sm" className="text-muted-foreground">#{order.increment_id ?? order.id}</GText>
+            <Badge label={order.status_label ?? order.status} tone={waiting ? 'warning' : approved ? 'success' : failed ? 'danger' : 'neutral'} />
+          </HStack>
+          <GText size="lg" className="font-semibold">{shop?.name ?? order.customer_first_name ?? 'No shop linked'}</GText>
+          <GText className="text-muted-foreground">{units} {units === 1 ? 'unit' : 'units'} · ₹{Number(order.grand_total).toFixed(2)} · {shortDay(apiDay(order.created_at))}</GText>
+        </Card>
+      </Pressable>
+    );
+  };
 
   if (!showForm) {
     return (
-      <Screen title="Orders" subtitle="Create orders and monitor approval status.">
-        <AppButton label="+ New Order" onPress={() => { resetForm(); setShowForm(true); }} />
+      <Screen background={colors.surface}>
+        <ShopsOrdersHeader current="Orders" action={{ icon: 'plus', label: 'New Order', onPress: () => { resetForm(); setShowForm(true); } }} />
         {orders.isLoading ? <LoadingBlock /> : null}
-        {orders.data?.orders.length === 0 ? <EmptyState title="No orders yet" message="Tap '+ New Order' to create one." /> : null}
+        {orders.isError ? <EmptyState icon="wifi-off" title="Could not load orders" message="Check your connection and try again." /> : null}
+        {orders.data?.orders.length === 0 ? (
+          <View style={{ backgroundColor: colors.peach, borderRadius: 24, padding: 32, gap: 16, alignItems: 'center' }}>
+            <GText size="xl" className="text-center font-semibold">No orders yet</GText>
+            <GText className="text-center text-muted-foreground">Create an order for a shop and follow its approval here.</GText>
+            <AppButton label="Create first order" onPress={() => { resetForm(); setShowForm(true); }} />
+          </View>
+        ) : null}
         {orders.data?.orders.map((order) => <OrderCard key={order.id} order={order} />)}
       </Screen>
     );
@@ -196,7 +218,7 @@ export function OrdersScreen() {
 
   return (
     <Screen title={editingOrderId ? 'Edit Order' : 'New Order'} subtitle={editingOrderId ? `Editing order #${editingOrderId}` : 'Fill order details and submit for approval.'}>
-      <ScrollView keyboardShouldPersistTaps="handled" contentContainerStyle={{ paddingBottom: 40 }}>
+      <ScrollView keyboardShouldPersistTaps="handled" contentContainerStyle={{ paddingBottom: 40, gap: 12 }}>
         {errors.length > 0 ? (
           <Card style={{ backgroundColor: '#fee2e2', borderColor: colors.danger }}>
             {errors.map((e, i) => <Text key={i} style={{ color: colors.danger }}>{e}</Text>)}

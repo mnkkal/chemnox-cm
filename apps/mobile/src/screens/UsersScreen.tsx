@@ -162,7 +162,7 @@ export function UsersScreen() {
   }, [usersData, editingUser]);
 
   return (
-    <Screen title="Team Directory" subtitle={isAdmin ? 'Manage users, roles, and field assignments.' : 'View field force team members.'}>
+    <Screen edges={['left', 'right']} title="Team Directory" subtitle={isAdmin ? 'Manage users, roles, and field assignments.' : 'View field force team members.'}>
       <Row>
         <View style={{ flex: 1 }}>
           <Field label="Search Team" placeholder="Search by name, email or territory..." value={search} onChangeText={setSearch} />
@@ -174,6 +174,7 @@ export function UsersScreen() {
         <LoadingBlock label="Loading team..." />
       ) : (
         <FlatList
+          scrollEnabled={false}
           data={usersData?.users || []}
           keyExtractor={(item) => String(item.id)}
           contentContainerStyle={{ gap: spacing.md, paddingBottom: spacing.xl }}
