@@ -54,7 +54,7 @@ class FieldForceBookingDataGrid extends DataGrid
             'sortable' => true,
             'filterable' => true,
             'closure' => function ($row) {
-                return $row->customer_first_name . ' (' . $row->customer_email . ')';
+                return $row->customer_first_name.' ('.$row->customer_email.')';
             },
         ]);
 
@@ -84,7 +84,8 @@ class FieldForceBookingDataGrid extends DataGrid
                     'closed' => 'badge-secondary',
                     default => 'badge-secondary',
                 };
-                return '<span class="' . $badge . '">' . ucfirst(str_replace('_', ' ', $row->status)) . '</span>';
+
+                return '<span class="'.$badge.'">'.ucfirst(str_replace('_', ' ', $row->status)).'</span>';
             },
         ]);
 

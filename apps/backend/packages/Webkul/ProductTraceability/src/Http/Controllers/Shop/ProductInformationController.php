@@ -2,8 +2,8 @@
 
 namespace Webkul\ProductTraceability\Http\Controllers\Shop;
 
-use Illuminate\Routing\Controller;
 use Illuminate\Http\Request;
+use Illuminate\Routing\Controller;
 use Webkul\ProductTraceability\Repositories\ProductBatchRepository;
 
 class ProductInformationController extends Controller
@@ -27,11 +27,11 @@ class ProductInformationController extends Controller
         if ($gtin && $batchNo) {
             $batch = $this->productBatchRepository->findByGtinBatchSerial($gtin, $batchNo, $serialNo);
 
-            if (!$batch) {
+            if (! $batch) {
                 $batch = $this->productBatchRepository->with(['product'])->where('gtin', $gtin)->first();
             }
 
-            if (!$batch) {
+            if (! $batch) {
                 $error = trans('product_traceability::app.product-not-found');
             }
         }

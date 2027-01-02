@@ -24,19 +24,19 @@ return new class extends Migration
                 'shop_visit',
                 'order_collection',
                 'payment_followup',
-                'demo_activity'
+                'demo_activity',
             ]);
 
             $table->enum('priority', [
                 'low',
                 'medium',
-                'high'
+                'high',
             ])->default('medium');
 
             $table->enum('status', [
                 'pending',
                 'in_progress',
-                'completed'
+                'completed',
             ])->default('pending');
 
             $table->datetime('deadline')->nullable();

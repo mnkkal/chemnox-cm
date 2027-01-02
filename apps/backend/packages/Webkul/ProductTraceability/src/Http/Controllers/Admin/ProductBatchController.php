@@ -2,15 +2,14 @@
 
 namespace Webkul\ProductTraceability\Http\Controllers\Admin;
 
-use Illuminate\Routing\Controller;
-use Illuminate\Http\Request;
-use Illuminate\Support\Facades\Storage;
-use Webkul\ProductTraceability\Repositories\ProductBatchRepository;
-use Webkul\Product\Models\Product;
-use BaconQrCode\Renderer\ImageRenderer;
 use BaconQrCode\Renderer\Image\SvgImageBackEnd;
+use BaconQrCode\Renderer\ImageRenderer;
 use BaconQrCode\Renderer\RendererStyle\RendererStyle;
 use BaconQrCode\Writer;
+use Illuminate\Http\Request;
+use Illuminate\Routing\Controller;
+use Webkul\Product\Models\Product;
+use Webkul\ProductTraceability\Repositories\ProductBatchRepository;
 
 class ProductBatchController extends Controller
 {
@@ -119,14 +118,14 @@ class ProductBatchController extends Controller
 
         return response($qrCode, 200)
             ->header('Content-Type', 'image/svg+xml')
-            ->header('Content-Disposition', 'attachment; filename="qr-' . $batch->gtin . '-' . $batch->batch_no . '.svg"');
+            ->header('Content-Disposition', 'attachment; filename="qr-'.$batch->gtin.'-'.$batch->batch_no.'.svg"');
     }
 
     public function viewQr($id)
     {
         $batch = $this->productBatchRepository->with(['product'])->findOrFail($id);
         $url = $this->productInformationUrl($batch);
-        $qrImage = 'data:image/svg+xml;base64,' . base64_encode($this->generateQrCode($batch));
+        $qrImage = 'data:image/svg+xml;base64,'.base64_encode($this->generateQrCode($batch));
 
         return view('product_traceability::admin.product-batches.qr', compact('batch', 'url', 'qrImage'));
     }
@@ -137,7 +136,7 @@ class ProductBatchController extends Controller
 
         $renderer = new ImageRenderer(
             new RendererStyle(400, 2),
-            new SvgImageBackEnd()
+            new SvgImageBackEnd
         );
         $writer = new Writer($renderer);
 
@@ -171,7 +170,7 @@ class ProductBatchController extends Controller
         $header = fgetcsv($handle, 0, ',');
 
         $expected = ['product_sku', 'gtin', 'batch_no', 'serial_no', 'manufacturer_date', 'expiry_date'];
-        if (!$header || count(array_intersect($expected, $header)) < 3) {
+        if (! $header || count(array_intersect($expected, $header)) < 3) {
             fclose($handle);
             session()->flash('error', trans('product_traceability::app.invalid-csv'));
 
@@ -186,11 +185,12 @@ class ProductBatchController extends Controller
 
             if (empty($data['gtin']) || empty($data['batch_no'])) {
                 $skipped++;
+
                 continue;
             }
 
             $productId = null;
-            if (!empty($data['product_sku'])) {
+            if (! empty($data['product_sku'])) {
                 $product = Product::where('sku', $data['product_sku'])->first();
                 $productId = $product ? $product->id : null;
             }
@@ -203,6 +203,7 @@ class ProductBatchController extends Controller
 
             if ($exists) {
                 $skipped++;
+
                 continue;
             }
 
@@ -211,8 +212,8 @@ class ProductBatchController extends Controller
                 'gtin' => $data['gtin'],
                 'batch_no' => $data['batch_no'],
                 'serial_no' => $data['serial_no'] ?? null,
-                'manufacturer_date' => !empty($data['manufacturer_date']) ? $data['manufacturer_date'] : null,
-                'expiry_date' => !empty($data['expiry_date']) ? $data['expiry_date'] : null,
+                'manufacturer_date' => ! empty($data['manufacturer_date']) ? $data['manufacturer_date'] : null,
+                'expiry_date' => ! empty($data['expiry_date']) ? $data['expiry_date'] : null,
             ]);
 
             $imported++;

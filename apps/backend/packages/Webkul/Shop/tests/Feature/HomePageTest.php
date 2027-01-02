@@ -35,7 +35,7 @@ it('displays the current currency code and channel code', function () {
         ->toBeTruthy();
 });
 
-it('displays the "Sign In" and "Sign Up" buttons when the customer is not logged in', function () {
+it('displays the login link in the header', function () {
     // Act
     $response = get(route('shop.home.index'));
 
@@ -46,46 +46,17 @@ it('displays the "Sign In" and "Sign Up" buttons when the customer is not logged
      * We avoid using the `assertSeeText` method of the response because it may sometimes
      * produce false positive results when dealing with large DOM sizes.
      */
-    expect(Str::contains($response->content(), trans('shop::app.components.layouts.header.desktop.bottom.sign-in')))
-        ->toBeTruthy();
-
-    expect(Str::contains($response->content(), trans('shop::app.components.layouts.header.desktop.bottom.sign-up')))
-        ->toBeTruthy();
-});
-
-it('displays navigation buttons when the customer is logged in', function () {
-    // Act
-    $this->loginAsCustomer();
-
-    $response = get(route('shop.home.index'));
-
-    // Assert
-    $response->assertOk();
-
-    /**
-     * We avoid using the `assertSeeText` method of the response because it may sometimes
-     * produce false positive results when dealing with large DOM sizes.
-     */
-    expect(Str::contains($response->content(), trans('shop::app.components.layouts.header.desktop.bottom.profile')))
-        ->toBeTruthy();
-
-    expect(Str::contains($response->content(), trans('shop::app.components.layouts.header.desktop.bottom.orders')))
-        ->toBeTruthy();
-
-    expect(Str::contains($response->content(), trans('shop::app.components.layouts.header.desktop.bottom.wishlist')))
-        ->toBeTruthy();
-
-    expect(Str::contains($response->content(), trans('shop::app.components.layouts.header.desktop.bottom.logout')))
+    expect(Str::contains($response->content(), 'href="'.url('/admin/login').'"'))
         ->toBeTruthy();
 });
 
 it('should returns the home page of the store', function () {
     get(route('shop.home.index'))
         ->assertOk()
-        ->assertSeeText('The game with our new additions!')
-        ->assertSeeText('Our Collections')
-        ->assertSeeText('Get Ready for our new Bold Collections!')
-        ->assertSeeText('Get UPTO 40% OFF on your 1st order SHOP NOW');
+        ->assertSeeText('Chemnox Crop Science Pvt Ltd')
+        ->assertSeeText('Innovation in Crop Protection for Sustainable Agriculture')
+        ->assertSeeText('Who We Are')
+        ->assertSeeText('Get In Touch With Chemnox');
 });
 
 it('should returns the search page of the products', function () {

@@ -19,7 +19,7 @@ return new class extends Migration
             $table->enum('payment_mode', [
                 'cash',
                 'upi',
-                'bank_transfer'
+                'bank_transfer',
             ])->default('cash');
 
             $table->string('reference_no')->nullable();
@@ -33,19 +33,19 @@ return new class extends Migration
             $table->index(['payment_date']);
 
             $table->foreign('order_id')
-                  ->references('id')
-                  ->on('orders')
-                  ->onDelete('cascade');
+                ->references('id')
+                ->on('orders')
+                ->onDelete('cascade');
 
             $table->foreign('shop_id')
-                  ->references('id')
-                  ->on('shops')
-                  ->onDelete('set null');
+                ->references('id')
+                ->on('shops')
+                ->onDelete('set null');
 
             $table->foreign('collected_by')
-                  ->references('id')
-                  ->on('admins')
-                  ->onDelete('cascade');
+                ->references('id')
+                ->on('admins')
+                ->onDelete('cascade');
         });
     }
 

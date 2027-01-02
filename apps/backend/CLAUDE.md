@@ -131,5 +131,5 @@ Or use: `php artisan package:make Webkul/<Name>` (requires `bagisto/bagisto-pack
 
 - **pest_tests.yml**: Pest tests on PHP 8.3 + MySQL 8.0
 - **pint_tests.yml**: Code style checks with Laravel Pint
-- **admin_playwright_tests.yml / shop_playwright_tests.yml**: E2E tests (6 parallel shards)
 - **translation_tests.yml**: Translation file validation
+- **mobile_tests.yml**: TypeScript check of the mobile app

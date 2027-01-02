@@ -1,10 +1,8 @@
 <?php
 
 use Webkul\User\Models\Admin;
-use Webkul\Attendance\Models\AttendanceRecord;
 
 use function Pest\Laravel\post;
-use function Pest\Laravel\get;
 
 beforeEach(function () {
     $this->admin = Admin::factory()->create();

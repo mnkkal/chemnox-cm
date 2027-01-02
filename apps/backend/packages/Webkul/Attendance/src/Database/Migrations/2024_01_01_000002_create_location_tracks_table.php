@@ -8,7 +8,7 @@ class CreateLocationTracksTable extends Migration
 {
     public function up()
     {
-        if (!Schema::hasTable('location_tracks')) {
+        if (! Schema::hasTable('location_tracks')) {
             Schema::create('location_tracks', function (Blueprint $table) {
                 $table->id();
                 $table->unsignedBigInteger('attendance_record_id');
@@ -30,17 +30,17 @@ class CreateLocationTracksTable extends Migration
                 $table->index('tracked_at');
                 $table->index('attendance_record_id');
                 $table->index('user_id');
-                
+
                 // Add foreign key constraints (now compatible!)
                 $table->foreign('attendance_record_id')
-                      ->references('id')
-                      ->on('attendance_records')
-                      ->onDelete('cascade');
-                      
+                    ->references('id')
+                    ->on('attendance_records')
+                    ->onDelete('cascade');
+
                 $table->foreign('user_id')
-                      ->references('id')
-                      ->on('admins')
-                      ->onDelete('cascade');
+                    ->references('id')
+                    ->on('admins')
+                    ->onDelete('cascade');
             });
         }
     }

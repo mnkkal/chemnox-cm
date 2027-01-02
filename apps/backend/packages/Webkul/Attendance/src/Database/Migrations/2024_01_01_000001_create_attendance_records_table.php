@@ -8,7 +8,7 @@ class CreateAttendanceRecordsTable extends Migration
 {
     public function up()
     {
-        if (!Schema::hasTable('attendance_records')) {
+        if (! Schema::hasTable('attendance_records')) {
             Schema::create('attendance_records', function (Blueprint $table) {
                 $table->id();
                 // FIXED: Use unsignedInteger to match admins.id (int unsigned)
@@ -29,12 +29,12 @@ class CreateAttendanceRecordsTable extends Migration
                 $table->index(['user_id', 'attendance_date']);
                 $table->index('status');
                 $table->index('user_id');
-                
+
                 // Add foreign key constraint (now compatible!)
                 $table->foreign('user_id')
-                      ->references('id')
-                      ->on('admins')
-                      ->onDelete('cascade');
+                    ->references('id')
+                    ->on('admins')
+                    ->onDelete('cascade');
             });
         }
     }

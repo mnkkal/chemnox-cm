@@ -76,7 +76,7 @@ class NotificationHelper
             $title,
             $message,
             [
-                'type' => 'expense_' . $status,
+                'type' => 'expense_'.$status,
                 'link' => "/admin/expense/edit/{$expenseId}",
                 'additional_data' => ['expense_id' => $expenseId],
             ]

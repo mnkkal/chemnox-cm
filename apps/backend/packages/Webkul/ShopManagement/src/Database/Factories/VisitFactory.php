@@ -3,8 +3,8 @@
 namespace Webkul\ShopManagement\Database\Factories;
 
 use Illuminate\Database\Eloquent\Factories\Factory;
-use Webkul\ShopManagement\Models\Visit;
 use Webkul\ShopManagement\Models\Shop;
+use Webkul\ShopManagement\Models\Visit;
 use Webkul\User\Models\Admin;
 
 class VisitFactory extends Factory

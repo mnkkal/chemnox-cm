@@ -31,14 +31,14 @@ return new class extends Migration
             $table->index('visit_date');
 
             $table->foreign('shop_id')
-                  ->references('id')
-                  ->on('shops')
-                  ->onDelete('cascade');
+                ->references('id')
+                ->on('shops')
+                ->onDelete('cascade');
 
             $table->foreign('user_id')
-                  ->references('id')
-                  ->on('admins')
-                  ->onDelete('cascade');
+                ->references('id')
+                ->on('admins')
+                ->onDelete('cascade');
         });
     }
 

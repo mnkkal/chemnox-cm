@@ -57,8 +57,8 @@ class NotificationRepository extends Repository
         return $this->model->with(['order', 'sender'])
             ->where(function ($q) use ($userId) {
                 $q->where('notifiable_id', $userId)
-                  ->where('notifiable_type', 'admin')
-                  ->orWhereNull('notifiable_id');
+                    ->where('notifiable_type', 'admin')
+                    ->orWhereNull('notifiable_id');
             })
             ->latest()
             ->limit($limit)
@@ -83,8 +83,8 @@ class NotificationRepository extends Repository
         return $this->model
             ->where(function ($q) use ($userId) {
                 $q->where('notifiable_id', $userId)
-                  ->where('notifiable_type', 'admin')
-                  ->orWhereNull('notifiable_id');
+                    ->where('notifiable_type', 'admin')
+                    ->orWhereNull('notifiable_id');
             })
             ->where('read', 0)
             ->count();

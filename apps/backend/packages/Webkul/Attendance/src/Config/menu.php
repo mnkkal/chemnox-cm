@@ -18,9 +18,9 @@ return [
             'key' => 'attendance.manage_own',
             'name' => 'Manage Own Attendance',
             'route' => 'admin.attendance.dashboard',
-        'sort' => 11,
+            'sort' => 11,
             'icon' => 'icon-user',
         ],
 
-    ]
+    ],
 ];

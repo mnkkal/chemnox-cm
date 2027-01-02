@@ -1,9 +1,9 @@
 <?php
 
-use Webkul\User\Models\Admin;
+use Webkul\PaymentCollection\Models\Payment;
 use Webkul\Sales\Models\Order;
 use Webkul\ShopManagement\Models\Shop;
-use Webkul\PaymentCollection\Models\Payment;
+use Webkul\User\Models\Admin;
 
 use function Pest\Laravel\get;
 use function Pest\Laravel\post;

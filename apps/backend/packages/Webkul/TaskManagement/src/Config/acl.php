@@ -2,16 +2,16 @@
 
 return [
     [
-        'key'   => 'task_management',
-        'name'  => 'Task Management',
+        'key' => 'task_management',
+        'name' => 'Task Management',
         'route' => 'admin.task-management.index',
-        'sort'  => 5,
+        'sort' => 5,
     ],
     [
-        'key'      => 'task_management.tasks',
-        'name'     => 'Tasks',
-        'route'    => 'admin.task-management.index',
-        'sort'     => 1,
+        'key' => 'task_management.tasks',
+        'name' => 'Tasks',
+        'route' => 'admin.task-management.index',
+        'sort' => 1,
     ],
     // [
     //     'key'   => 'task_management.tasks.view',
@@ -20,10 +20,10 @@ return [
     //     'sort'  => 1,
     // ],
     [
-        'key'   => 'task_management.tasks.create',
-        'name'  => 'Create',
+        'key' => 'task_management.tasks.create',
+        'name' => 'Create',
         'route' => 'admin.task-management.create',
-        'sort'  => 2,
+        'sort' => 2,
     ],
     // [
     //     'key'   => 'task_management.tasks.edit',

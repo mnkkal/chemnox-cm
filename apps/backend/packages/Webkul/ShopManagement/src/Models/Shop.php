@@ -15,6 +15,7 @@ class Shop extends Model
     {
         return ShopFactory::new();
     }
+
     protected $table = 'shops';
 
     protected $fillable = [

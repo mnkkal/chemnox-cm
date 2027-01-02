@@ -3,9 +3,8 @@
 namespace Webkul\ShopManagement\Http\Controllers\Admin;
 
 use Illuminate\Routing\Controller;
-use Webkul\ShopManagement\Repositories\VisitRepository;
 use Webkul\ShopManagement\Repositories\ShopRepository;
-use Illuminate\Http\Request;
+use Webkul\ShopManagement\Repositories\VisitRepository;
 
 class VisitController extends Controller
 {

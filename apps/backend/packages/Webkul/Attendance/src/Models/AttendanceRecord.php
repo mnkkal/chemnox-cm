@@ -8,11 +8,11 @@ use Webkul\User\Models\Admin;
 class AttendanceRecord extends Model
 {
     protected $table = 'attendance_records';
-    
+
     protected $fillable = [
         'user_id', 'attendance_date', 'day_start_time', 'day_start_location',
         'day_end_time', 'day_end_location', 'status', 'total_break_minutes',
-        'breaks', 'fake_gps_detected', 'fake_gps_reason'
+        'breaks', 'fake_gps_detected', 'fake_gps_reason',
     ];
 
     protected $casts = [
@@ -36,9 +36,12 @@ class AttendanceRecord extends Model
 
     public function getTotalWorkingHoursAttribute()
     {
-        if (!$this->day_start_time) return 0;
+        if (! $this->day_start_time) {
+            return 0;
+        }
         $endTime = $this->day_end_time ?? now();
         $totalMinutes = $endTime->diffInMinutes($this->day_start_time);
+
         return round(($totalMinutes - ($this->total_break_minutes ?? 0)) / 60, 2);
     }
 }

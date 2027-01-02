@@ -2,9 +2,9 @@
 
 namespace Webkul\ShopManagement\Http\Controllers\Admin;
 
+use Illuminate\Http\Request;
 use Illuminate\Routing\Controller;
 use Webkul\ShopManagement\Repositories\ShopRepository;
-use Illuminate\Http\Request;
 
 class ShopController extends Controller
 {

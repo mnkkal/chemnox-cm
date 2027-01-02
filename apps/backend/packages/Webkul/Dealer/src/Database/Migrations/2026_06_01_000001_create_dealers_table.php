@@ -25,9 +25,9 @@ return new class extends Migration
             $table->timestamps();
 
             $table->foreign('shop_id')
-                  ->references('id')
-                  ->on('shops')
-                  ->onDelete('set null');
+                ->references('id')
+                ->on('shops')
+                ->onDelete('set null');
         });
     }
 

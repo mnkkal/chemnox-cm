@@ -6,8 +6,8 @@ use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Webkul\PaymentCollection\Database\Factories\PaymentFactory;
 use Webkul\Sales\Models\Order;
-use Webkul\User\Models\Admin;
 use Webkul\ShopManagement\Models\Shop;
+use Webkul\User\Models\Admin;
 
 class Payment extends Model
 {
@@ -17,6 +17,7 @@ class Payment extends Model
     {
         return PaymentFactory::new();
     }
+
     protected $table = 'payments';
 
     protected $fillable = [

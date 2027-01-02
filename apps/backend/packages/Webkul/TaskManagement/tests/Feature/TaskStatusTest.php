@@ -1,7 +1,7 @@
 <?php
 
-use Webkul\User\Models\Admin;
 use Webkul\TaskManagement\Models\Task;
+use Webkul\User\Models\Admin;
 
 use function Pest\Laravel\post;
 

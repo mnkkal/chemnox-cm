@@ -15,6 +15,7 @@ class Visit extends Model
     {
         return VisitFactory::new();
     }
+
     protected $table = 'visits';
 
     protected $fillable = [

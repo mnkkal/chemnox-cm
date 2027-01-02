@@ -2,25 +2,27 @@
 
 namespace Webkul\Attendance\Controllers\Admin;
 
+use Carbon\Carbon;
+use Illuminate\Http\Request;
+use Illuminate\View\View;
 use Webkul\Admin\Http\Controllers\Controller;
 use Webkul\Attendance\Models\AttendanceRecord;
 use Webkul\Attendance\Models\LocationTrack;
-use Carbon\Carbon;
-use Illuminate\Http\Request;
 use Webkul\User\Models\Admin;
-use Illuminate\View\View;
 
 class AdminLocationController extends Controller
 {
     /**
      * Display the admin tracking dashboard
+     *
      * @return View
      */
     public function index()
     {
-         if (!bouncer()->hasPermission('attendance.view_live')) {
+        if (! bouncer()->hasPermission('attendance.view_live')) {
             return redirect()->route('admin.dashboard.index');
         }
+
         return view('attendance::admin.tracking');
     }
 
@@ -30,7 +32,7 @@ class AdminLocationController extends Controller
     public function getEmployees()
     {
         // Using bouncer() helper function
-        if (!bouncer()->hasPermission('attendance.view_live')) {
+        if (! bouncer()->hasPermission('attendance.view_live')) {
             return redirect()->route('admin.dashboard.index');
         }
 
@@ -57,9 +59,9 @@ class AdminLocationController extends Controller
                     'lat' => $lastLocation->latitude,
                     'lng' => $lastLocation->longitude,
                     'tracked_at' => $lastLocation->tracked_at,
-                    'is_fake' => $lastLocation->is_fake
+                    'is_fake' => $lastLocation->is_fake,
                 ] : null,
-                'fake_gps_detected' => $attendance ? $attendance->fake_gps_detected : false
+                'fake_gps_detected' => $attendance ? $attendance->fake_gps_detected : false,
             ];
         }
 
@@ -71,7 +73,7 @@ class AdminLocationController extends Controller
      */
     public function getLiveLocation($userId)
     {
-        if (!bouncer()->hasPermission('attendance.view_live')) {
+        if (! bouncer()->hasPermission('attendance.view_live')) {
             return redirect()->route('admin.dashboard.index');
         }
 
@@ -79,7 +81,7 @@ class AdminLocationController extends Controller
             ->latest('tracked_at')
             ->first();
 
-        if (!$lastLocation) {
+        if (! $lastLocation) {
             return response()->json(['error' => 'No location data'], 404);
         }
 
@@ -87,7 +89,7 @@ class AdminLocationController extends Controller
             'latitude' => $lastLocation->latitude,
             'longitude' => $lastLocation->longitude,
             'tracked_at' => $lastLocation->tracked_at,
-            'is_fake' => $lastLocation->is_fake
+            'is_fake' => $lastLocation->is_fake,
         ]);
     }
 
@@ -96,7 +98,7 @@ class AdminLocationController extends Controller
      */
     public function getRouteHistory(Request $request, $userId)
     {
-        if (!bouncer()->hasPermission('attendance.view_history')) {
+        if (! bouncer()->hasPermission('attendance.view_history')) {
             return redirect()->route('admin.dashboard.index');
         }
 
@@ -117,8 +119,8 @@ class AdminLocationController extends Controller
                 'start_time' => $attendance->day_start_time,
                 'end_time' => $attendance->day_end_time,
                 'total_hours' => $attendance->total_working_hours,
-                'break_minutes' => $attendance->total_break_minutes
-            ] : null
+                'break_minutes' => $attendance->total_break_minutes,
+            ] : null,
         ]);
     }
 
@@ -127,7 +129,7 @@ class AdminLocationController extends Controller
      */
     public function getFakeAlerts()
     {
-        if (!bouncer()->hasPermission('attendance.view_alerts')) {
+        if (! bouncer()->hasPermission('attendance.view_alerts')) {
             return redirect()->route('admin.dashboard.index');
         }
 
@@ -145,18 +147,18 @@ class AdminLocationController extends Controller
      */
     public function exportReport(Request $request)
     {
-        if (!bouncer()->hasPermission('attendance.view_history')) {
+        if (! bouncer()->hasPermission('attendance.view_history')) {
             return redirect()->route('admin.dashboard.index');
         }
 
         $date = $request->get('date', Carbon::today()->toDateString());
-        
+
         $records = AttendanceRecord::with('user')
             ->whereDate('attendance_date', $date)
             ->get();
 
         $csv = "Employee,Date,Start Time,End Time,Total Hours,Break Minutes,Fake GPS\n";
-        
+
         foreach ($records as $record) {
             $csv .= sprintf(
                 "%s,%s,%s,%s,%s,%s,%s\n",

@@ -4,6 +4,7 @@ namespace Webkul\ProductTraceability\Models;
 
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
+use Webkul\Product\Models\Product;
 use Webkul\ProductTraceability\Database\Factories\ProductBatchFactory;
 
 class ProductBatch extends Model
@@ -14,6 +15,7 @@ class ProductBatch extends Model
     {
         return ProductBatchFactory::new();
     }
+
     protected $table = 'product_batches';
 
     protected $fillable = [
@@ -34,6 +36,6 @@ class ProductBatch extends Model
 
     public function product()
     {
-        return $this->belongsTo(\Webkul\Product\Models\Product::class);
+        return $this->belongsTo(Product::class);
     }
 }

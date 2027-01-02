@@ -1,8 +1,8 @@
 <?php
 
-use Webkul\User\Models\Admin;
 use Webkul\ShopManagement\Models\Shop;
 use Webkul\ShopManagement\Models\Visit;
+use Webkul\User\Models\Admin;
 
 use function Pest\Laravel\get;
 

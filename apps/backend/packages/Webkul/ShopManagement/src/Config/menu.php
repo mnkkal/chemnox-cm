@@ -2,10 +2,10 @@
 
 return [
     [
-        'key'   => 'shop_management',
-        'name'  => 'Shop / Dealer',
+        'key' => 'shop_management',
+        'name' => 'Shop / Dealer',
         'route' => 'admin.shop-management.shop.index',
-        'sort'  => 10,
-        'icon'  => 'icon-store',
-    ]
+        'sort' => 10,
+        'icon' => 'icon-store',
+    ],
 ];

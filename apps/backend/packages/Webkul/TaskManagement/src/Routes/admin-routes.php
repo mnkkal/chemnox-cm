@@ -4,7 +4,7 @@ use Illuminate\Support\Facades\Route;
 use Webkul\TaskManagement\Http\Controllers\Admin\TaskController;
 
 Route::group([
-    'middleware' => ['web', 'admin']
+    'middleware' => ['web', 'admin'],
 ], function () {
 
     Route::prefix('admin/task-management')

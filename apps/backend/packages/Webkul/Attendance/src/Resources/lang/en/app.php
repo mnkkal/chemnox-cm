@@ -7,5 +7,5 @@ return [
         'view-history' => 'View Route History',
         'view-alerts' => 'View Fake GPS Alerts',
         'manage-own' => 'Manage Own Attendance',
-    ]
+    ],
 ];

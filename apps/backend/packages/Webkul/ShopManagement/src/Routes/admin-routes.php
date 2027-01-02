@@ -5,7 +5,7 @@ use Webkul\ShopManagement\Http\Controllers\Admin\ShopController;
 use Webkul\ShopManagement\Http\Controllers\Admin\VisitController;
 
 Route::group([
-    'middleware' => ['web', 'admin']
+    'middleware' => ['web', 'admin'],
 ], function () {
 
     Route::prefix('admin/shop-management')

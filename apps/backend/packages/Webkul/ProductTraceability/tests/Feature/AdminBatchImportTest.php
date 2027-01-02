@@ -1,8 +1,8 @@
 <?php
 
-use Webkul\User\Models\Admin;
-use Webkul\ProductTraceability\Models\ProductBatch;
 use Illuminate\Http\UploadedFile;
+use Webkul\ProductTraceability\Models\ProductBatch;
+use Webkul\User\Models\Admin;
 
 use function Pest\Laravel\get;
 use function Pest\Laravel\post;
@@ -26,9 +26,9 @@ it('rejects non-csv files', function () {
 });
 
 it('imports rows from valid csv', function () {
-    $csvContent = "product_sku,gtin,batch_no,serial_no,manufacturer_date,expiry_date\n" .
-        ",CNX-001,BATCH-001,SER-001,2026-01-01,2028-01-01\n" .
-        ",CNX-002,BATCH-002,SER-002,2026-02-01,2028-02-01";
+    $csvContent = "product_sku,gtin,batch_no,serial_no,manufacturer_date,expiry_date\n".
+        ",CNX-001,BATCH-001,SER-001,2026-01-01,2028-01-01\n".
+        ',CNX-002,BATCH-002,SER-002,2026-02-01,2028-02-01';
 
     $file = UploadedFile::fake()->createWithContent('batches.csv', $csvContent);
 
@@ -54,9 +54,9 @@ it('skips duplicate rows during import', function () {
         'serial_no' => 'SER-001',
     ]);
 
-    $csvContent = "product_sku,gtin,batch_no,serial_no,manufacturer_date,expiry_date\n" .
-        ",CNX-001,BATCH-001,SER-001,2026-01-01,2028-01-01\n" .
-        ",CNX-003,BATCH-003,SER-003,2026-03-01,2028-03-01";
+    $csvContent = "product_sku,gtin,batch_no,serial_no,manufacturer_date,expiry_date\n".
+        ",CNX-001,BATCH-001,SER-001,2026-01-01,2028-01-01\n".
+        ',CNX-003,BATCH-003,SER-003,2026-03-01,2028-03-01';
 
     $file = UploadedFile::fake()->createWithContent('batches.csv', $csvContent);
 

@@ -37,7 +37,7 @@ class FakeGpsDetector
 
         return [
             'is_fake' => $isFake,
-            'reason_text' => implode(', ', $reasons)
+            'reason_text' => implode(', ', $reasons),
         ];
     }
 }

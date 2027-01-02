@@ -26,9 +26,9 @@ return new class extends Migration
             $table->index('created_by');
 
             $table->foreign('created_by')
-                  ->references('id')
-                  ->on('admins')
-                  ->onDelete('cascade');
+                ->references('id')
+                ->on('admins')
+                ->onDelete('cascade');
         });
     }
 

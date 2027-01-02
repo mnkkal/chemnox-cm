@@ -1,11 +1,11 @@
 <?php
 
-use Webkul\User\Models\Admin;
 use Webkul\ProductTraceability\Models\ProductBatch;
+use Webkul\User\Models\Admin;
 
+use function Pest\Laravel\delete;
 use function Pest\Laravel\get;
 use function Pest\Laravel\post;
-use function Pest\Laravel\delete;
 
 beforeEach(function () {
     $this->admin = Admin::factory()->create();

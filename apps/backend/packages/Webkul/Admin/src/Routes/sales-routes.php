@@ -3,8 +3,8 @@
 use Illuminate\Support\Facades\Route;
 use Webkul\Admin\Http\Controllers\Sales\BookingController;
 use Webkul\Admin\Http\Controllers\Sales\BookingProductController;
-use Webkul\Admin\Http\Controllers\Sales\FieldForceBookingController;
 use Webkul\Admin\Http\Controllers\Sales\CartController;
+use Webkul\Admin\Http\Controllers\Sales\FieldForceBookingController;
 use Webkul\Admin\Http\Controllers\Sales\InvoiceController;
 use Webkul\Admin\Http\Controllers\Sales\OrderController;
 use Webkul\Admin\Http\Controllers\Sales\RefundController;

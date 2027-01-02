@@ -1,0 +1,66 @@
+name: Translations
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  translations:
+    name: Translation files
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+
+    defaults:
+      run:
+        working-directory: apps/backend
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.3'
+          extensions: bcmath, calendar, curl, exif, gd, intl, mbstring, openssl, pdo_mysql, zip
+          coverage: none
+
+      - name: Find the Composer cache
+        id: composer-cache
+        run: echo "dir=$(composer config cache-files-dir)" >> "$GITHUB_OUTPUT"
+
+      - uses: actions/cache@v4
+        with:
+          path: ${{ steps.composer-cache.outputs.dir }}
+          key: composer-${{ runner.os }}-${{ hashFiles('apps/backend/composer.lock') }}
+          restore-keys: composer-${{ runner.os }}-
+
+      - run: composer install --no-interaction --no-progress --prefer-dist
+
+      - run: cp .env.example .env
+
+      # These packages already had missing translations when this check was added.
+      # Remove a package from the list once its translations are complete.
+      - name: Check translations
+        env:
+          KNOWN_INCOMPLETE: >-
+            Admin Attendance Expense FieldForceReports OrderApproval
+            PaymentCollection ProductTraceability ShopManagement
+        run: |
+          failed=0
+          for dir in packages/Webkul/*/; do
+            package=$(basename "$dir")
+            case " $KNOWN_INCOMPLETE " in *" $package "*) continue ;; esac
+            php artisan bagisto:translations:check --package="$package" --details || failed=1
+          done
+          exit $failed
+
+      - name: Report on every package (does not block)
+        continue-on-error: true
+        run: php artisan bagisto:translations:check
